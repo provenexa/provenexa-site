@@ -159,6 +159,11 @@ const $ = id => document.getElementById(id);
 const say = (id, t, k) => { const m = $(id); m.textContent = t || ""; m.className = "msg" + (k ? " " + k : ""); };
 const step = p => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: "signup/ad-" + p, title: "ad " + p, event: true}); } catch (e) {} };
 let email = "";
+// 29 Nov (Sumit): a code that was just sent must never leave the visitor without a box to type it in.
+// Remember the email for 15 minutes in this tab, so a page reload or the Back key returns to the code step.
+const waitSave = em => { try { sessionStorage.setItem("nm-code-wait", JSON.stringify({e: em, t: Date.now()})); } catch (e) {} };
+const waitGet = () => { try { const w = JSON.parse(sessionStorage.getItem("nm-code-wait") || "null"); return w && Date.now() - w.t < 15 * 60 * 1000 ? w.e : ""; } catch (e) { return ""; } };
+const waitClear = () => { try { sessionStorage.removeItem("nm-code-wait"); } catch (e) {} };
 document.querySelectorAll(".sw button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".sw button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
   document.querySelectorAll(".rec[data-k]").forEach(r => r.classList.toggle("hide", r.dataset.k !== b.dataset.k));
@@ -171,6 +176,8 @@ if (!window.supabase) {
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   // already signed in on this phone: go straight in
   sb.auth.getSession().then(({data}) => { if (data && data.session) location.replace("/members/"); });
+  const toCode = note => { $("sent-to").textContent = email; $("f-email").classList.add("hide"); $("f-code").classList.remove("hide"); say("m-code", note || ""); $("code").focus(); };
+  if (waitGet()) { email = waitGet(); $("email").value = email; toCode(""); }
   $("f-email").onsubmit = async e => {
     e.preventDefault();
     email = $("email").value.trim().toLowerCase();
@@ -180,12 +187,12 @@ if (!window.supabase) {
     const {error} = await sb.auth.signInWithOtp({email, options: {shouldCreateUser: true, captchaToken}});
     try { if (tsId !== null) turnstile.reset(tsId); } catch (e) {}
     $("b-email").disabled = false;
-    if (error && /only request this after|rate limit/i.test(error.message)) { step("x-wait-a-minute"); say("m-email", "We just sent you a code. Check your email, or wait a minute and ask again.", "err"); return; }
+    if (error && /only request this after/i.test(error.message)) { step("x-wait-a-minute"); waitSave(email); say("m-email", ""); toCode("We sent a code to this email a moment ago. Enter it here. For a new code, wait a minute and ask again."); return; }
+    if (error && /rate limit/i.test(error.message)) { step("x-wait-a-minute"); say("m-email", "We just sent you a code. Check your email, or wait a minute and ask again.", "err"); return; }
     if (error && /captcha/i.test(error.message)) { step("x-robot-check-failed"); say("m-email", "The robot check did not pass. Tick the box above if it shows, or reload and try again.", "err"); return; }
     if (error && /work email/i.test(error.message)) { step("x-refused-personal-email"); say("m-email", error.message, "err"); return; }
     if (error) { step("x-code-not-sent"); say("m-email", "We could not send the code: " + error.message, "err"); return; }
-    step("2-code-sent"); say("m-email", "");
-    $("sent-to").textContent = email; $("f-email").classList.add("hide"); $("f-code").classList.remove("hide"); $("code").focus();
+    step("2-code-sent"); say("m-email", ""); waitSave(email); toCode("");
   };
   $("f-code").onsubmit = async e => {
     e.preventDefault();
@@ -195,10 +202,10 @@ if (!window.supabase) {
     if (error) ({error} = await sb.auth.verifyOtp({email, token, type: "signup"}));
     $("b-code").disabled = false;
     if (error) { step("x-code-wrong"); say("m-code", "That code did not work. Check it, or ask for a new one.", "err"); return; }
-    step("3-signed-in"); say("m-code", "Signed in. Opening Next Moves…");
+    step("3-signed-in"); waitClear(); say("m-code", "Signed in. Opening Next Moves…");
     location.replace("/members/");
   };
-  $("b-back").onclick = () => { $("code").value = ""; say("m-code", ""); $("f-code").classList.add("hide"); $("f-email").classList.remove("hide"); $("email").focus(); };
+  $("b-back").onclick = () => { waitClear(); $("code").value = ""; say("m-code", ""); $("f-code").classList.add("hide"); $("f-email").classList.remove("hide"); $("email").focus(); };
 }
 </script>
 <script data-goatcounter="https://provenexa-ledger.goatcounter.com/count" data-goatcounter-settings='{"path": "site/start"}' async src="//gc.zgo.at/count.js"></script>

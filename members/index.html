@@ -524,6 +524,12 @@ function show(id) {
 // ---------------------------------------------------------------- sign-in
 // 26 Nov (Sumit): count the sign-up steps (no email or name is sent, only the step), so we can see where ad visitors stop
 const step = p => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: "signup/" + p, title: p, event: true}); } catch (e) {} };
+// 29 Nov (Sumit): a code that was just sent must never leave the visitor without a box to type it in.
+// Remember the email for 15 minutes in this tab, so a page reload or the Back key returns to the code step.
+const waitSave = em => { try { sessionStorage.setItem("nm-code-wait", JSON.stringify({e: em, t: Date.now()})); } catch (e) {} };
+const waitGet = () => { try { const w = JSON.parse(sessionStorage.getItem("nm-code-wait") || "null"); return w && Date.now() - w.t < 15 * 60 * 1000 ? w.e : ""; } catch (e) { return ""; } };
+const waitClear = () => { try { sessionStorage.removeItem("nm-code-wait"); } catch (e) {} };
+const toCode = note => { $("sent-to").textContent = email; show("s-code"); say("m-code", note || ""); $("code").focus(); };
 $("f-email").onsubmit = async e => {
   e.preventDefault();
   email = $("email").value.trim().toLowerCase();
@@ -533,12 +539,13 @@ $("f-email").onsubmit = async e => {
   const {error} = await sb.auth.signInWithOtp({email, options: {shouldCreateUser: true, captchaToken}});
   try { if (tsId !== null) turnstile.reset(tsId); } catch (e) {}   // a token works once
   $("b-email").disabled = false;
-  if (error && /only request this after|rate limit/i.test(error.message)) { step("x-wait-a-minute"); say("m-email", "We just sent you a code. Check your email, or wait a minute and ask again.", "err"); return; }   // 16 Nov: Supabase's one-code-a-minute rule, in plain words
+  if (error && /only request this after/i.test(error.message)) { step("x-wait-a-minute"); waitSave(email); say("m-email", ""); toCode("We sent a code to this email a moment ago. Enter it here. For a new code, wait a minute and ask again."); return; }
+  if (error && /rate limit/i.test(error.message)) { step("x-wait-a-minute"); say("m-email", "We just sent you a code. Check your email, or wait a minute and ask again.", "err"); return; }   // 16 Nov: Supabase's one-code-a-minute rule, in plain words
   if (error && /captcha/i.test(error.message)) { step("x-robot-check-failed"); say("m-email", "The robot check did not pass. Tick the box above if it shows, or refresh the page and try again.", "err"); return; }
   // 20 Nov (Sumit): new members sign up with a work email; the sign-in service refuses personal addresses and says why
   if (error && /work email/i.test(error.message)) { step("x-refused-personal-email"); say("m-email", error.message, "err"); return; }
   if (error) { step("x-code-not-sent"); say("m-email", "We could not send the code: " + error.message, "err"); return; }
-  step("2-code-sent"); say("m-email", ""); $("sent-to").textContent = email; show("s-code"); $("code").focus();
+  step("2-code-sent"); say("m-email", ""); waitSave(email); toCode("");
 };
 $("f-code").onsubmit = async e => {
   e.preventDefault();
@@ -548,9 +555,9 @@ $("f-code").onsubmit = async e => {
   if (error) ({error} = await sb.auth.verifyOtp({email, token, type: "signup"}));   // first sign-in: "Confirm signup" code
   $("b-code").disabled = false;
   if (error) { step("x-code-wrong"); say("m-code", "That code did not work. Check it, or ask for a new one.", "err"); return; }
-  step("3-signed-in"); say("m-code", "");
+  step("3-signed-in"); waitClear(); say("m-code", "");
 };
-$("b-back").onclick = () => { $("code").value = ""; say("m-code", ""); show("s-email"); };
+$("b-back").onclick = () => { waitClear(); $("code").value = ""; say("m-code", ""); show("s-email"); };
 
 // ---------------------------------------------------------------- company names (members only) and forgiving matching
 let NAMES = [], namesLoaded = false;
@@ -1490,6 +1497,7 @@ function onSession(session) {
   } else {
     if (wasIn) { member = null; mine = []; COS = []; $("s-app").innerHTML = ""; $("s-co").innerHTML = ""; location.replace(location.pathname); return; }
     $("who").textContent = ""; $("s-co").classList.add("hide"); show("s-email");
+    if (waitGet()) { email = waitGet(); $("email").value = email; toCode(""); }   // 29 Nov: back to the code step after a reload
   }
 }
 sb.auth.onAuthStateChange((_e, session) => onSession(session));
