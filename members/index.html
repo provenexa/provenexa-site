@@ -339,9 +339,9 @@ body.busy::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;back
 <!-- signed out: step 1, email -->
 <section id="s-email" class="narrow hide">
   <h1>Sign in</h1>
-  <p class="lede">No password. We email you a one-time code.</p>
+  <p class="lede">New or returning, it is the same box. No password: we email you a one-time code.</p>
   <form class="card" id="f-email">
-    <label for="email">Your work email</label>
+    <label for="email">Your email</label>
     <input id="email" type="email" autocomplete="email" required placeholder="you@company.com">
     <div id="ts" class="ts"></div>
     <div class="row"><button class="btn" id="b-email" type="submit">Send me a code</button></div>
@@ -526,6 +526,11 @@ function show(id) {
 const step = p => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: "signup/" + p, title: p, event: true}); } catch (e) {} };
 // 29 Nov (Sumit): a code that was just sent must never leave the visitor without a box to type it in.
 // Remember the email for 15 minutes in this tab, so a page reload or the Back key returns to the code step.
+// 30 Nov (Sumit): a returning member should not start from nothing. The address is remembered in this browser only,
+// filled in next time, and forgotten when they press Sign out or choose another email.
+const emailKeep = em => { try { if (em) localStorage.setItem("nm-email", em); } catch (e) {} };
+const emailKnown = () => { try { return localStorage.getItem("nm-email") || ""; } catch (e) { return ""; } };
+const emailForget = () => { try { localStorage.removeItem("nm-email"); } catch (e) {} };
 const waitSave = em => { try { sessionStorage.setItem("nm-code-wait", JSON.stringify({e: em, t: Date.now()})); } catch (e) {} };
 const waitGet = () => { try { const w = JSON.parse(sessionStorage.getItem("nm-code-wait") || "null"); return w && Date.now() - w.t < 15 * 60 * 1000 ? w.e : ""; } catch (e) { return ""; } };
 const waitClear = () => { try { sessionStorage.removeItem("nm-code-wait"); } catch (e) {} };
@@ -542,8 +547,8 @@ $("f-email").onsubmit = async e => {
   if (error && /only request this after/i.test(error.message)) { step("x-wait-a-minute"); waitSave(email); say("m-email", ""); toCode("We sent a code to this email a moment ago. Enter it here. For a new code, wait a minute and ask again."); return; }
   if (error && /rate limit/i.test(error.message)) { step("x-wait-a-minute"); say("m-email", "We just sent you a code. Check your email, or wait a minute and ask again.", "err"); return; }   // 16 Nov: Supabase's one-code-a-minute rule, in plain words
   if (error && /captcha/i.test(error.message)) { step("x-robot-check-failed"); say("m-email", "The robot check did not pass. Tick the box above if it shows, or refresh the page and try again.", "err"); return; }
-  // 20 Nov (Sumit): new members sign up with a work email; the sign-in service refuses personal addresses and says why
-  if (error && /work email/i.test(error.message)) { step("x-refused-personal-email"); say("m-email", error.message, "err"); return; }
+  // 29 Nov (Sumit): any real email may sign up; the sign-in service refuses only throwaway addresses and says why
+  if (error && /cannot be used to sign up|work email/i.test(error.message)) { step("x-refused-personal-email"); say("m-email", error.message, "err"); return; }
   if (error) { step("x-code-not-sent"); say("m-email", "We could not send the code: " + error.message, "err"); return; }
   step("2-code-sent"); say("m-email", ""); waitSave(email); toCode("");
 };
@@ -555,9 +560,9 @@ $("f-code").onsubmit = async e => {
   if (error) ({error} = await sb.auth.verifyOtp({email, token, type: "signup"}));   // first sign-in: "Confirm signup" code
   $("b-code").disabled = false;
   if (error) { step("x-code-wrong"); say("m-code", "That code did not work. Check it, or ask for a new one.", "err"); return; }
-  step("3-signed-in"); waitClear(); say("m-code", "");
+  step("3-signed-in"); waitClear(); emailKeep(email); say("m-code", "");
 };
-$("b-back").onclick = () => { waitClear(); $("code").value = ""; say("m-code", ""); show("s-email"); };
+$("b-back").onclick = () => { waitClear(); emailForget(); $("code").value = ""; say("m-code", ""); show("s-email"); };
 
 // ---------------------------------------------------------------- company names (members only) and forgiving matching
 let NAMES = [], namesLoaded = false;
@@ -1490,14 +1495,15 @@ let wasIn = false;   // 20 Nov: after sign-out nothing the member saw may stay o
 function onSession(session) {
   if (session) {
     wasIn = true;
-    myEmail = session.user.email || "";
+    myEmail = session.user.email || ""; emailKeep(myEmail.toLowerCase());
     $("who").innerHTML = `<span class="em">${esc(session.user.email)}</span> <button class="ghost" id="b-out">Sign out</button>`;
-    $("b-out").onclick = () => sb.auth.signOut();
+    $("b-out").onclick = () => { emailForget(); sb.auth.signOut(); };
     show("s-app"); loadAll().then(() => { if (!upgStarted) { upgStarted = true; upgCheck(); } });
   } else {
     if (wasIn) { member = null; mine = []; COS = []; $("s-app").innerHTML = ""; $("s-co").innerHTML = ""; location.replace(location.pathname); return; }
     $("who").textContent = ""; $("s-co").classList.add("hide"); show("s-email");
     if (waitGet()) { email = waitGet(); $("email").value = email; toCode(""); }   // 29 Nov: back to the code step after a reload
+    else if (emailKnown()) { $("email").value = emailKnown(); say("m-email", "Welcome back. Your email is filled in: press the button and we send your code."); }   // 30 Nov: returning member
   }
 }
 sb.auth.onAuthStateChange((_e, session) => onSession(session));

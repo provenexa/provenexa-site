@@ -81,12 +81,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-betw
     <p class="lead">See which companies are about to open a plant, an office or a global centre, with dates, before the news. Call them first.</p>
 
     <form class="card" id="f-email" aria-label="Sign up free">
-      <label for="email">Your work email</label>
-      <input id="email" type="email" autocomplete="email" required placeholder="you@company.com">
+      <label for="email">Your email</label>
+      <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
       <div id="ts" class="ts"></div>
       <button class="btn" id="b-email" type="submit">Sign up free</button>
       <p class="msg" id="m-email"></p>
-      <p class="small"><b>Your 3 companies stay free. Paid plans start at Rs 999 a month.</b> We email you a code. No password, no card. Work email only. By signing up you agree to our <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy policy</a>.</p>
+      <p class="small"><b>Your 3 companies stay free. Paid plans start at Rs 999 a month.</b> We email you a code. No password, no card. Already a member? Use the same box. By signing up you agree to our <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy policy</a>.</p>
     </form>
 
     <form class="card hide" id="f-code" aria-label="Enter your code">
@@ -161,6 +161,11 @@ const step = p => { try { if (window.goatcounter && window.goatcounter.count) wi
 let email = "";
 // 29 Nov (Sumit): a code that was just sent must never leave the visitor without a box to type it in.
 // Remember the email for 15 minutes in this tab, so a page reload or the Back key returns to the code step.
+// 30 Nov (Sumit): a returning member should not start from nothing. The address is remembered in this browser only,
+// filled in next time, and forgotten when they press Sign out or choose another email.
+const emailKeep = em => { try { if (em) localStorage.setItem("nm-email", em); } catch (e) {} };
+const emailKnown = () => { try { return localStorage.getItem("nm-email") || ""; } catch (e) { return ""; } };
+const emailForget = () => { try { localStorage.removeItem("nm-email"); } catch (e) {} };
 const waitSave = em => { try { sessionStorage.setItem("nm-code-wait", JSON.stringify({e: em, t: Date.now()})); } catch (e) {} };
 const waitGet = () => { try { const w = JSON.parse(sessionStorage.getItem("nm-code-wait") || "null"); return w && Date.now() - w.t < 15 * 60 * 1000 ? w.e : ""; } catch (e) { return ""; } };
 const waitClear = () => { try { sessionStorage.removeItem("nm-code-wait"); } catch (e) {} };
@@ -178,6 +183,7 @@ if (!window.supabase) {
   sb.auth.getSession().then(({data}) => { if (data && data.session) location.replace("/members/"); });
   const toCode = note => { $("sent-to").textContent = email; $("f-email").classList.add("hide"); $("f-code").classList.remove("hide"); say("m-code", note || ""); $("code").focus(); };
   if (waitGet()) { email = waitGet(); $("email").value = email; toCode(""); }
+  else if (emailKnown()) { $("email").value = emailKnown(); say("m-email", "Welcome back. Your email is filled in: press the button and we send your code."); }
   $("f-email").onsubmit = async e => {
     e.preventDefault();
     email = $("email").value.trim().toLowerCase();
@@ -190,7 +196,7 @@ if (!window.supabase) {
     if (error && /only request this after/i.test(error.message)) { step("x-wait-a-minute"); waitSave(email); say("m-email", ""); toCode("We sent a code to this email a moment ago. Enter it here. For a new code, wait a minute and ask again."); return; }
     if (error && /rate limit/i.test(error.message)) { step("x-wait-a-minute"); say("m-email", "We just sent you a code. Check your email, or wait a minute and ask again.", "err"); return; }
     if (error && /captcha/i.test(error.message)) { step("x-robot-check-failed"); say("m-email", "The robot check did not pass. Tick the box above if it shows, or reload and try again.", "err"); return; }
-    if (error && /work email/i.test(error.message)) { step("x-refused-personal-email"); say("m-email", error.message, "err"); return; }
+    if (error && /cannot be used to sign up|work email/i.test(error.message)) { step("x-refused-personal-email"); say("m-email", error.message, "err"); return; }
     if (error) { step("x-code-not-sent"); say("m-email", "We could not send the code: " + error.message, "err"); return; }
     step("2-code-sent"); say("m-email", ""); waitSave(email); toCode("");
   };
@@ -202,10 +208,10 @@ if (!window.supabase) {
     if (error) ({error} = await sb.auth.verifyOtp({email, token, type: "signup"}));
     $("b-code").disabled = false;
     if (error) { step("x-code-wrong"); say("m-code", "That code did not work. Check it, or ask for a new one.", "err"); return; }
-    step("3-signed-in"); waitClear(); say("m-code", "Signed in. Opening Next Moves…");
+    step("3-signed-in"); waitClear(); emailKeep(email); say("m-code", "Signed in. Opening Next Moves…");
     location.replace("/members/");
   };
-  $("b-back").onclick = () => { waitClear(); $("code").value = ""; say("m-code", ""); $("f-code").classList.add("hide"); $("f-email").classList.remove("hide"); $("email").focus(); };
+  $("b-back").onclick = () => { waitClear(); emailForget(); $("code").value = ""; say("m-code", ""); $("f-code").classList.add("hide"); $("f-email").classList.remove("hide"); $("email").focus(); };
 }
 </script>
 <script data-goatcounter="https://provenexa-ledger.goatcounter.com/count" data-goatcounter-settings='{"path": "site/start"}' async src="//gc.zgo.at/count.js"></script>
