@@ -60,6 +60,54 @@ button{font:700 14px var(--sans);cursor:pointer;border-radius:0}
 input,select{font:15px var(--sans);padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:0;width:100%}
 input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .hide{display:none!important}
+/* 30 Nov 2026 (Sumit): first screen for a new member; Worth a look as a teaser on the right; Free plan: one latest move */
+.dash.has-r{grid-template-columns:250px minmax(0,1fr) 290px}
+.rside{align-self:start}
+.rside .sec{margin-top:0}
+.rside .sh{display:block}.rside .sh .n{display:block;text-align:left;margin-top:2px}
+.rside .wal .it{grid-template-columns:minmax(0,1fr);gap:6px}
+.rside .wal .it .wb{align-items:flex-start}
+.rside .wal .wmsg{text-align:left}
+.wal .wnt{font-size:14.5px;font-weight:800;color:var(--ink)}
+@media (max-width:1180px){.dash.has-r{grid-template-columns:250px minmax(0,1fr)}.dash.has-r .rside{grid-column:2}}
+@media (max-width:980px){.dash.has-r{grid-template-columns:1fr}.dash.has-r .rside{grid-column:1}}
+.tabs .lanelink{background:none;border:0;padding:9px 4px;font-weight:600;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.addrow{display:block;width:100%;text-align:left;background:var(--acc-soft);color:var(--ink);border:1px solid var(--line);border-top:0;padding:10px 16px;font:400 14px var(--sans)}
+.addrow b{font-weight:800}
+.peekw{background:var(--bg);border-top:1px solid var(--hair);padding:16px}
+.peek{background:var(--card);border:1px solid var(--line);padding:16px 18px;max-width:720px}
+.peek h5{font:800 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+.peek p{margin:0 0 8px;font-size:15px}
+.pmv{border-left:4px solid var(--acc);padding:2px 0 2px 14px;margin:0 0 12px}
+.pmv b{display:block;color:var(--ink);font-size:16.5px;line-height:1.35}
+.pmv small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.plock{border:1px dashed var(--muted);background:var(--bg);padding:13px 15px;margin-top:12px;font-size:15px}
+.plock .pbtn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.plock .pbtn .btn{padding:9px 14px;font-size:14px}
+.plock .pbtn .ghost{background:var(--card);color:var(--ink);border-color:var(--line);padding:8px 12px}
+.plock .pmsg{font-size:12.5px;color:var(--warn)}
+.plock .small{font-size:13px;color:var(--muted);margin:10px 0 0}
+.start{max-width:640px}
+.start .k{font:800 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:34px 0 0}
+.start h1{margin-top:6px}
+.start .card{padding:8px 24px 22px;margin-top:18px}
+.stp{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid var(--hair)}
+.stp:first-child{border-top:0}
+.stp .n{width:30px;height:30px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.stp h2{margin:3px 0 10px;font-size:18px;color:var(--ink);letter-spacing:-.01em}
+.stp .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stp .lane{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:13px 14px;font:400 13px var(--sans)}
+.stp .lane b{display:block;font-size:15.5px;font-weight:800;margin-bottom:2px}
+.stp .lane[aria-pressed=true]{background:var(--acc-soft);box-shadow:inset 0 0 0 1px var(--acc);border-color:var(--acc)}
+.stp select{max-width:260px;margin-top:10px}
+.stp .cos{display:grid;gap:8px}
+.stp .small{font-size:13px;color:var(--muted);margin:0 0 10px}
+.stp .sug{font-size:13px;color:var(--muted);margin:8px 0 0}
+.stp .sug button{background:var(--bg);color:var(--ink);border:1px solid var(--hair);padding:3px 8px;margin:0 6px 4px 0;font:600 13px var(--sans)}
+.start .go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:6px}
+.start .skip{background:none;border:0;padding:0;color:var(--ink);font:700 14px var(--sans);text-decoration:underline;text-underline-offset:3px}
+.start .after{font-size:13px;color:var(--muted);margin:12px 0 30px}
+@media (max-width:640px){.stp .two{grid-template-columns:1fr}.start .card{padding:4px 16px 18px}}
 
 /* top bar */
 .topbar{background:var(--card);border-bottom:1px solid var(--line)}
@@ -325,8 +373,9 @@ body.busy::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;back
     <span class="bt"><span>Next <b>Moves</b></span><span class="by">by Provenexa Research</span></span>
   </a>
   <div class="tabs hide" id="tabs" role="tablist">
-    <button data-cat="gcc">GCC hiring</button>
-    <button data-cat="plant">Plant staffing</button>
+    <button data-cat="gcc">New India centres</button>
+    <button data-cat="plant">Plants and factories</button>
+    <button type="button" class="lanelink hide" id="b-lane">Change lane</button>   <!-- 30 Nov: one-lane plans see only their lane -->
     <!-- 4 Nov (Sumit): Industrial suppliers tab hidden until that data is corrected -->
   </div>
   <div class="right">
@@ -363,6 +412,9 @@ body.busy::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;back
     <p class="hnote">No code? Look in your spam folder, or see <a href="/members/help/#signin">Help</a>.</p>
   </form>
 </section>
+
+<!-- signed in, first visit: three quick things (30 Nov 2026, Sumit). Filled in by renderStart(). -->
+<section id="s-start" class="narrow start hide"></section>
 
 <!-- signed in: the dashboard -->
 <div id="s-app" class="dash hide">
@@ -410,11 +462,8 @@ body.busy::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;back
     <section class="sec hide" id="sec-yours">
       <div class="sh"><h2>Your accounts</h2><span class="n" id="yours-n"></span></div>
       <div class="table" id="yours-rows"></div>
+      <button type="button" class="addrow hide" id="addrow"></button>
       <p class="secnote hide" id="othertabs"></p>
-    </section>
-    <section class="sec hide" id="sec-wal">
-      <div class="sh"><h2>Worth a look</h2><span class="n">moving in your lane, not on your list</span></div>
-      <div class="wal" id="wal"></div>
     </section>
     <section class="sec">
     <div class="sh"><h2>Moving now</h2><span class="n" id="count"></span></div>
@@ -427,6 +476,13 @@ body.busy::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;back
     <details class="gloss" id="gloss"><summary>What the words mean</summary><dl id="gloss-dl"></dl></details>
     </section>
   </main>
+  <!-- 30 Nov 2026 (Sumit): Worth a look is a teaser on the right; on a phone it sits below the lists -->
+  <aside class="rside hide" id="rside">
+    <section class="sec hide" id="sec-wal">
+      <div class="sh"><h2>Worth a look</h2><span class="n">moving in your lane, not on your list</span></div>
+      <div class="wal" id="wal"></div>
+    </section>
+  </aside>
 </div>
 
 <!-- signed in: one company, as its own page (12 Nov 2026) -->
@@ -448,6 +504,13 @@ window.tsReady = () => { try { tsId = turnstile.render("#ts", {sitekey: "0x4AAAA
 const SUPABASE_URL = "https://kgkstbcrhpdxrrnswdju.supabase.co";
 const SUPABASE_KEY = "sb_publishable_wQZMIp77ig07CxrbHiGXlQ_jl1QlRYw";
 const LIMITS = {free: 3, trial: 25, individual: 10, plus: 25, team: 50, pilot: 15, staff: 1000};   // 29 Oct: pilot 15
+// 30 Nov 2026 (Sumit): the Free plan shows one latest move for a company the member does not follow. They may open
+// this many other companies in full each month ("Open it this once"); the companies they follow always open in full.
+const FREE_OPEN_MONTH = 3;   // Sumit, 30 Nov: "keep 3"
+// Plans that see both lanes without the both-lanes add-on: our own logins, company pilots and the 5-day free login.
+const BOTH_PLANS = ["staff", "pilot", "trial"];
+const LANE = {gcc: "New India centres", plant: "Plants and factories"};
+const LANE_SUB = {gcc: "Global companies setting up teams here", plant: "New plants, expansions, first hiring"};
 const PLAN_NAMES = {free: "Free plan", trial: "5-day free login", individual: "Individual plan", plus: "Plus plan", team: "Team plan", pilot: "Pilot", staff: "Provenexa staff"};
 const ALL_INDIA = ["trial", "pilot", "plus", "team", "staff"];   // 29 Oct: pilots see all India (big firms see the best we have)
 // a plan with an end date counts as Free from the day after it (India time); the database enforces the same rule
@@ -498,6 +561,8 @@ const writtenLine = r => {
   return `Brief written ${fmt(r.wd, true)}, ${n <= 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"}.`;
 };
 let member = null, mine = [], COS = [], known = new Set(), email = "";
+let EXTRA = null;   // 30 Nov: the member's own row for the first screen and the lane rules (SQL 031); null = not in yet, page works as before
+let startDone = false, startBuilt = false;
 let PREV, SINCE = null;   // 4 Nov (Sumit): last visit before this one, and the time after which a move counts as NEW
 let READS = new Map();   // 29 Oct: the account read per company (paid plans; Free gets none from the database)
 let view = {tier: "", stage: "", city: "", q: "", shown: 30, open: null, allIndiaState: "", pick: "", onlyMine: false, onlyNew: false};
@@ -507,7 +572,7 @@ const TIERS = [["1", "Big companies moving fast"], ["2", "Big companies, slower"
 
 function say(id, text, kind) { const m = $(id); m.textContent = text || ""; m.className = "msg" + (kind ? " " + kind : ""); }
 function show(id) {
-  for (const s of ["s-email", "s-code", "s-app"]) $(s).classList.toggle("hide", s !== id);
+  for (const s of ["s-email", "s-code", "s-app", "s-start"]) $(s).classList.toggle("hide", s !== id);
   for (const s of ["tabs", "state"]) $(s).classList.toggle("hide", id !== "s-app");
 }
 
@@ -670,6 +735,10 @@ async function loadAll() {
   let {data: m, error: me} = await sb.from("members").select("plan, plan_until, extra_accounts, category, state, last_seen").maybeSingle();
   if (me) ({data: m} = await sb.from("members").select("plan, plan_until, extra_accounts, category, state").maybeSingle());
   if (PREV === undefined) PREV = (m && m.last_seen) || null;
+  // 30 Nov 2026: the first screen and the lane rules need new columns (SQL 031). Until they exist this comes back as an
+  // error, EXTRA stays null, and the page behaves exactly as it did before.
+  { const {data: x, error: xe} = await sb.from("members").select("full_name, company_name, both_lanes, onboarded_at, lane_changed_at, lane_free_used").maybeSingle();
+    EXTRA = (xe || !x) ? null : x; }
   if (!touched) { touched = true; sb.rpc("touch_me").then(() => {}, () => {}); }   // note the visit (when, not what)
   loadAlerts();   // 20 Nov: alert switches (quietly hidden before SQL 026)
   noteSource();   // 14 Nov: where a new member came from (once, first sign-in only; the database refuses later writes)
@@ -683,7 +752,7 @@ async function loadAll() {
   }
   const {data: acc} = await pAcc;
   mine = acc || [];
-  if (QB_FREE_MONTH > 0) await qbLoadOpens();   // 17 Nov 2026: Free plan, quick briefs opened this month (off: 0 a month)
+  if (QB_FREE_MONTH > 0 || FREE_OPEN_MONTH > 0) await qbLoadOpens();   // 17 Nov 2026: Free plan, quick briefs opened this month (off: 0 a month)
   const {data: rows} = await pMoves;
   const by = new Map();
   for (const r of rows) {
@@ -715,8 +784,28 @@ async function loadAll() {
 }
 let hashRead = false;
 
+// 30 Nov 2026 (Sumit: "if a members select GCC then hide the Plant staffing and other way around too"): Free, Individual,
+// Plus and Team cover one lane; the both-lanes add-on (both_lanes, set by us), our own logins, pilots and the 5-day login
+// see both. Before SQL 031 everyone sees both tabs, as before.
+const bothLanes = () => !EXTRA || !!EXTRA.both_lanes || BOTH_PLANS.includes(member.plan);
+const needStart = () => !!EXTRA && !EXTRA.onboarded_at && !startDone && !mine.length && !view.open;
+// One change a month; the first change is free in the first week. This is checked on the page only (not on the server yet).
+function laneMay(cat) {
+  const now = Date.now();
+  const first = !!EXTRA.onboarded_at && now - new Date(EXTRA.onboarded_at).getTime() < 7 * 864e5 && !EXTRA.lane_free_used;
+  const last = EXTRA.lane_changed_at ? new Date(EXTRA.lane_changed_at).getTime() : 0;
+  if (!first && last && now - last < 30 * 864e5) {
+    alert(`You can change lane once a month. Your next change opens on ${nice(new Date(last + 30 * 864e5 + 330 * 60000).toISOString().slice(0, 10))}. To see both lanes together, write to research@provenexa.com.`);
+    return null;
+  }
+  if (!confirm(`Change to ${LANE[cat] || "the other lane"}? ${first ? "This first change is free. After it, you" : "You"} can change lane once a month.`)) return null;
+  return {first};
+}
 function setupTop() {
   for (const b of $("tabs").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.cat === member.category));
+  const both = bothLanes();
+  for (const b of $("tabs").querySelectorAll("button[data-cat]")) b.classList.toggle("hide", !both && b.dataset.cat !== member.category);
+  $("b-lane").classList.toggle("hide", both);
   const allIndia = ALL_INDIA.includes(member.plan);
   $("state").innerHTML = (allIndia ? [`<option value="">All India</option>`] : [])
     .concat(STATES.map(s => `<option ${s === (allIndia ? view.allIndiaState : member.state) ? "selected" : ""}>${esc(s)}</option>`)).join("");
@@ -735,6 +824,8 @@ $("tabs").addEventListener("click", async e => {
   const b = e.target.closest("button[data-cat]");
   if (!b) return;
   if (b.dataset.cat === member.category) { if (view.open) setOpen(null); return; }   // on a company page: the tab takes you back to its list
+  const laneOk = bothLanes() ? null : laneMay(b.dataset.cat);   // 30 Nov: one-lane plans change lane once a month
+  if (!bothLanes() && !laneOk) return;
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   // 20 Nov (Manju): the tab lights up at once and a bar shows while the other tab loads
   for (const x of $("tabs").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
@@ -744,10 +835,12 @@ $("tabs").addEventListener("click", async e => {
   if (!uid) { document.body.classList.remove("busy"); return signedOut(); }
   const {error} = await sb.from("members").update({category: b.dataset.cat}).eq("id", uid);
   if (error) { document.body.classList.remove("busy"); for (const x of $("tabs").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x.dataset.cat === member.category)); alert("Could not switch: " + error.message); return; }
+  if (laneOk) { try { await sb.from("members").update(laneOk.first ? {lane_free_used: true} : {lane_changed_at: new Date().toISOString()}).eq("id", uid); } catch (e2) {} }
   view = {tier: "", stage: "", city: "", q: carryQ, shown: 30, open: null, allIndiaState: view.allIndiaState};
   $("q").value = carryQ; carryQ = "";
   try { await loadAll(); } finally { document.body.classList.remove("busy"); }
 });
+$("b-lane").onclick = () => { const o = $("tabs").querySelector(`button[data-cat="${member.category === "gcc" ? "plant" : "gcc"}"]`); if (o) o.click(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && view.open) goBack(); });
 document.addEventListener("click", e => { const f = e.target.closest("button[data-find]"); if (f) { setOpen(f.dataset.find); return; } });
 document.addEventListener("click", e => { const g = e.target.closest("button[data-go]"); if (g) { const b = $("tabs").querySelector(`button[data-cat="${g.dataset.go}"]`); if (b) { carryQ = g.dataset.q || ""; b.click(); } } });
@@ -983,7 +1076,40 @@ async function qbOpen(btn) {
 function qbAllowed(c) {
   if (member.plan !== "free") return !!c.yours;   // 18 Nov 2026 (Sumit): paid plans get it on the accounts they follow
   if (QB_FREE_WATCHED && c.yours) return true;
-  return QB_FREE_MONTH > 0 && qbOpens().has(c.name.toLowerCase());
+  return (QB_FREE_MONTH > 0 || FREE_OPEN_MONTH > 0) && qbOpens().has(c.name.toLowerCase());   // 30 Nov: a company opened this month shows in full
+}
+// 30 Nov 2026 (Sumit: "Moving now also show the entire company instead of one latest move"): on the Free plan a company the
+// member does not follow shows its stage and latest move only. Their followed companies, and up to FREE_OPEN_MONTH others
+// they choose to open in a month, show the full page. Paid plans are unchanged. NOTE: this is the screen only; the
+// database still sends the earlier moves to the browser until the server rule follows.
+const freeLocked = c => member.plan === "free" && !c.yours && !!c.category && !qbOpens().has(c.name.toLowerCase());
+function peekHtml(c) {
+  const tab = (c.moves || []).filter(m => m.category), ms = tab.length ? tab : (c.moves || []), m = ms[0];
+  const [w, lab] = qbBasis(m), stage = stageLabel(c), sr = (STAGE_READ[c.category] || {})[c.stage];
+  const lim = (LIMITS[member.plan] ?? 3) + (member.extra_accounts || 0), full = mine.length >= lim;
+  const left = Math.max(0, FREE_OPEN_MONTH - qbOpens().size), more = ms.length - 1;
+  return `<div class="peek"><h5>Latest move</h5>
+    <div class="pmv"><b>${esc(m.headline)}</b><small>${fmt(m.day, true)}${stage ? ` · Stage: ${esc(stage.toLowerCase())}` : ""} · ${esc(w)}${w.startsWith("The company") ? "" : ` · ${esc(lab)}`}</small></div>
+    ${sr ? `<p><b>At this stage:</b> ${esc(sr[0])}</p>` : ""}
+    <div class="plock"><b>There is more on ${esc(c.name)}.</b> ${more > 0 ? `${more} earlier dated move${more === 1 ? "" : "s"}, our view,` : "Our view"} and one question to ask on the call.
+      <div class="pbtn"><button class="btn" type="button" data-follow="${esc(c.name)}" data-label="Follow ${esc(c.name)}"${full ? " disabled" : ""}>Follow ${esc(c.name)}</button><span class="pmsg"></span><button class="ghost" type="button" data-freeopen="${esc(c.name)}"${left ? "" : " disabled"}>Open it this once</button><span class="pmsg"></span></div>
+      <p class="small">You follow ${mine.length} of ${lim} companies${full ? ". Remove one under My accounts to follow this one" : ""}. You can also open ${FREE_OPEN_MONTH} other companies a month: ${left} left. <a href="/pricing/">See the plans</a> for more.</p></div></div>`;
+}
+const coLocked = c => `<button class="back" type="button" data-back>← Back to the list</button>
+  <div class="chead"><div><h1>${esc(c.name)}</h1><div class="cmeta"><span>${esc(c.city || "Site not stated")}</span></div></div></div>
+  <div style="margin-top:22px">${peekHtml(c)}</div>`;
+async function freeOpen(btn) {
+  const company = btn.dataset.freeopen, k = company.toLowerCase(), msg = btn.nextElementSibling;
+  if (qbOpens().size >= FREE_OPEN_MONTH) { msg.textContent = `Your ${FREE_OPEN_MONTH} for this month are used.`; return; }
+  btn.disabled = true; btn.textContent = "Opening…";
+  if (qbOpens.db) {
+    const {error} = await sb.from("quick_brief_opens").insert({company, month: qbMonth()});
+    if (error && error.code !== "23505") { btn.disabled = false; btn.textContent = "Open it this once"; msg.textContent = error.code === "42501" ? "Your opens for this month are used." : "Could not open it just now. Please try again."; return; }
+  } else {
+    try { localStorage.setItem("nm-qb-" + qbMonth(), JSON.stringify([...qbOpens(), k])); } catch (e) {}
+  }
+  qbOpens().add(k); view.peek = null;
+  if (view.open === company) render(); else setOpen(company);
 }
 // 12 Nov 2026 DRAFT: follow a company from its own panel; the line shows how many accounts the plan has left
 function followHtml(c) {
@@ -1175,17 +1301,103 @@ function worthPicks(base) {
     .slice(0, 3).map(x => x.c);
 }
 const rowHtml = (c, stageWords, inYours) => `
-    <div class="item${c.yours ? " you" : ""}" data-name="${esc(c.name)}">
+    <div class="item${c.yours ? " you" : ""}${view.peek === c.name ? " open" : ""}" data-name="${esc(c.name)}">
       <div class="trow">
         <div class="co"><b>${esc(c.name)}</b>${(READS.get(c.name.toLowerCase()) || {}).s ? ' <span class="tg brf" title="Our full account brief is ready">BRIEF</span>' : ""}<small>${c.yours && !inYours ? "Your account · " : ""}${esc(c.city || "Site not stated")}</small></div>
         <div class="lm">${c.isNew ? '<span class="tg new" title="Moved since your last visit">NEW</span>' : ""}${esc(c.moves[0].headline)}</div>
         <div class="stc">${stageWords(c)}</div>
         <div class="when">${fmt(c.latest)}</div>
-        <div class="view">View</div>
-      </div>
+        <div class="view">${view.peek === c.name ? "Close" : "View"}</div>
+      </div>${view.peek === c.name && freeLocked(c) ? `<div class="peekw">${peekHtml(c)}</div>` : ""}
     </div>`;
 
+// 30 Nov 2026 (Sumit: "give members at any plan to add 3 accounts and their lane 1st to select and start with.. that way
+// they land directly in view of their accounts"): one short first screen, with a way to skip. It shows once, for a member
+// who follows nothing yet. Needs SQL 031; without it this never shows.
+async function startSave(fields) {
+  const uid = await myId();
+  if (!uid) { signedOut(); return false; }
+  const {error} = await sb.from("members").update(fields).eq("id", uid);
+  return !error;
+}
+function renderStart() {
+  const el = $("s-start");
+  el.classList.remove("hide");
+  if (!startBuilt) {
+    startBuilt = true;
+    el.innerHTML = `<p class="k">Welcome</p><h1>Three quick things.</h1><p class="lede">Under a minute. Then you land on your own accounts.</p>
+      <form class="card" id="f-start" novalidate>
+        <div class="stp"><div class="n">1</div><div><h2>About you</h2>
+          <div class="two"><input id="st-name" autocomplete="name" maxlength="80" placeholder="Your name" aria-label="Your name">
+          <input id="st-co" autocomplete="organization" maxlength="120" placeholder="Your company (optional)" aria-label="Your company (optional)"></div></div></div>
+        <div class="stp"><div class="n">2</div><div><h2>What do you sell into?</h2>
+          <div class="two">${["gcc", "plant"].map(k => `<button type="button" class="lane" data-stlane="${k}"><b>${esc(LANE[k])}</b>${esc(LANE_SUB[k])}</button>`).join("")}</div>
+          <select id="st-state" aria-label="State"></select></div></div>
+        <div class="stp"><div class="n">3</div><div><h2>Which 3 companies do you want to follow?</h2>
+          <p class="small">We watch them for you and email you the day one moves. Only you see this list.</p>
+          <div class="cos">${[1, 2, 3].map(i => `<input class="st-c" list="st-list" autocomplete="off" autocapitalize="words" maxlength="120" placeholder="Type a company name" aria-label="Company ${i}">`).join("")}</div>
+          <datalist id="st-list"></datalist>
+          <p class="sug" id="st-sugg"></p>
+          <p class="small" style="margin:8px 0 0">Not in our record yet? Add it anyway. We start watching it for you.</p></div></div>
+        <div class="go"><button class="btn" id="b-st-go" type="submit">Open my accounts</button><button class="skip" id="b-st-skip" type="button">Skip for now and look around</button></div>
+        <p class="msg" id="m-start"></p>
+      </form>
+      <p class="after">You can change your lane and your companies any time.</p>`;
+    loadNames();
+    el.addEventListener("input", e => { if (e.target.classList.contains("st-c")) $("st-list").innerHTML = matches(e.target.value).map(n => `<option value="${esc(n)}">`).join(""); });
+    el.addEventListener("click", async e => {
+      const ln = e.target.closest("[data-stlane]");
+      if (ln) {   // the first choice of lane is not a "change": it is saved like the tab was before, then the list reloads
+        if (ln.dataset.stlane === member.category) return;
+        for (const b of el.querySelectorAll("[data-stlane]")) b.setAttribute("aria-pressed", String(b === ln));
+        document.body.classList.add("busy");
+        try { if (await startSave({category: ln.dataset.stlane})) await loadAll(); } finally { document.body.classList.remove("busy"); }
+        return;
+      }
+      const pk = e.target.closest("[data-stpick]");
+      if (pk) { const box = [...el.querySelectorAll(".st-c")].find(i => !i.value.trim()); if (box) { box.value = pk.dataset.stpick; pk.remove(); } return; }
+      if (e.target.closest("#b-st-skip")) { startDone = true; startSave({onboarded_at: new Date().toISOString()}); render(); }
+    });
+    $("st-state").addEventListener("change", async e => {
+      document.body.classList.add("busy");
+      try { if (await startSave({state: e.target.value})) await loadAll(); } finally { document.body.classList.remove("busy"); }
+    });
+    $("f-start").onsubmit = async e => {
+      e.preventDefault();
+      const name = $("st-name").value.trim().replace(/\s+/g, " "), co = $("st-co").value.trim().replace(/\s+/g, " ");
+      if (!name) { say("m-start", "Please add your name. Or press Skip to look around first.", "err"); $("st-name").focus(); return; }
+      $("b-st-go").disabled = true; say("m-start", "Saving…");
+      await loadNames();
+      const lim = (LIMITS[member.plan] ?? 3) + (member.extra_accounts || 0), seen = new Set(), picks = [];
+      for (const i of el.querySelectorAll(".st-c")) {
+        const typed = i.value.trim().replace(/\s+/g, " ");
+        if (typed.length < 2) continue;
+        const company = canonical(typed) || typed;
+        if (!seen.has(company.toLowerCase()) && picks.length < lim) { seen.add(company.toLowerCase()); picks.push(company); }
+      }
+      await startSave({full_name: name, company_name: co || null, onboarded_at: new Date().toISOString()});
+      for (const company of picks) { try { await sb.from("my_accounts").insert({company}); } catch (e2) {} }
+      startDone = true; say("m-start", "");
+      await loadAll();
+    };
+  }
+  for (const b of el.querySelectorAll("[data-stlane]")) b.setAttribute("aria-pressed", String(b.dataset.stlane === member.category));
+  const allIndia = ALL_INDIA.includes(member.plan);
+  $("st-state").classList.toggle("hide", allIndia);
+  $("st-state").innerHTML = STATES.map(s => `<option ${s === member.state ? "selected" : ""}>${esc(s)}</option>`).join("");
+  const taken = new Set([...el.querySelectorAll(".st-c")].map(i => i.value.trim().toLowerCase()));
+  const sug = worthPicks(inView()).filter(c => !taken.has(c.name.toLowerCase()));
+  $("st-sugg").innerHTML = sug.length ? "Moving in your lane: " + sug.map(c => `<button type="button" data-stpick="${esc(c.name)}">${esc(c.name)}</button>`).join("") : "";
+}
 function render() {
+  if (needStart()) {
+    $("s-app").classList.add("hide"); $("s-co").classList.add("hide");
+    for (const x of ["tabs", "state"]) $(x).classList.add("hide");
+    renderStart();
+    return;
+  }
+  if (!$("s-start").classList.contains("hide")) { $("s-start").classList.add("hide"); for (const x of ["tabs", "state"]) $(x).classList.remove("hide"); }
+  const oneLane = !bothLanes();   // 30 Nov: the other lane's tab is hidden, so its accounts show with the rest
   const C = CATS[member.category] || CATS.gcc;
   const allIndia = ALL_INDIA.includes(member.plan);
   const place = allIndia ? (view.allIndiaState || "India") : member.state;
@@ -1242,12 +1454,12 @@ function render() {
 
   // rows: your accounts in THIS tab first (4 Nov, Sumit: plant accounts were crowding the GCC tab), then everything in view.
   // Your accounts from other tabs show only when searched; a line above the list points to them.
-  const TABN = {gcc: "GCC hiring", plant: "Plant staffing"};   // 4 Nov: suppliers tab hidden; its accounts show under "outside these tabs"
+  const TABN = LANE;   // 4 Nov: suppliers tab hidden; its accounts show under "outside these tabs"
   const pk = PICK[view.pick];   // 12 Nov: a tile's pick
   const list = base.filter(c => (!view.tier || c.tier === view.tier) && (!view.stage || c.stage === view.stage) && (!view.city || (c.city || "Site not stated") === view.city) && textHit(c) && (!pk || pk(c)));
   const extra = yoursAll.filter(c => !list.includes(c) && textHit(c) && !view.tier && !view.stage && !view.city && (!pk || pk(c))
     && (view.q || c.category === member.category || view.pick === "mineweek" || view.onlyMine));   // accounts with moves outside the tabs: named in the line above, shown when tapped
-  { const other = {}; for (const c of yoursAll) if (TABN[c.category] && c.category !== member.category) other[c.category] = (other[c.category] || 0) + 1;
+  { const other = {}; for (const c of yoursAll) if (!oneLane && TABN[c.category] && c.category !== member.category) other[c.category] = (other[c.category] || 0) + 1;
     const parts = Object.entries(other).map(([k, n]) => `<button class="ghost gotab" data-go="${k}">${n} under ${esc(TABN[k])}</button>`);
     const outside = yoursAll.filter(c => !TABN[c.category]).sort((a, b) => b.latest.localeCompare(a.latest));
     const out = outside.length ? `${parts.length ? " · " : ""}Moves outside these tabs: ${outside.map(c => `<button class="ghost gotab" data-find="${esc(c.name)}">${esc(c.name)}</button>`).join(" ")}` : "";
@@ -1255,7 +1467,7 @@ function render() {
     $("othertabs").classList.toggle("hide", !(parts.length || out)); }
   const tn = c => Number(c.tier) || 9;
   const picks = noFilter ? worthPicks(base) : [];
-  const above = new Set(noFilter && mine.length ? [...yoursAll.filter(c => c.category === member.category), ...picks] : picks);
+  const above = new Set(noFilter && mine.length ? [...yoursAll.filter(c => oneLane ? TABN[c.category] : c.category === member.category), ...picks] : picks);
   const all = [...extra, ...list].filter(c => (!view.onlyMine || c.yours) && (!view.onlyNew || c.isNew) && !above.has(c)).sort((a, b) => (noFilter ? 0 : (b.yours - a.yours))
     || (a.yours && !noFilter ? ((b.isNew - a.isNew) || b.latest.localeCompare(a.latest)) : b.latest.localeCompare(a.latest)));   // 14 Nov: newest first; yours first only when filtered   // 4 Nov: yours newest first; the rest newest first (no internal groups)
   // groups 1-3 as rows; 'Also watching' folded into a list of names below (unless searched, chosen, or your account)
@@ -1318,7 +1530,7 @@ function render() {
   }
   { // 14 Nov 2026 (Sumit): Your accounts lead (their moves in this tab), then Worth a look. Both step aside while filtering.
     const lim2 = (LIMITS[member.plan] ?? 3) + (member.extra_accounts || 0);
-    const mineRows = yoursAll.filter(c => c.category === member.category).sort((a, b) => (b.isNew - a.isNew) || b.latest.localeCompare(a.latest));
+    const mineRows = yoursAll.filter(c => oneLane ? TABN[c.category] : c.category === member.category).sort((a, b) => (b.isNew - a.isNew) || b.latest.localeCompare(a.latest));
     const moved30 = yoursAll.filter(c => c.latest >= daysAgo(30)).length;
     const showYours = noFilter && mine.length > 0;
     $("sec-yours").classList.toggle("hide", !showYours);
@@ -1328,21 +1540,25 @@ function render() {
         || `<p class="empty">None of your accounts has a move here yet. We watch them, and they show here as soon as they move.</p>`;
     }
     $("othertabs").classList.toggle("hide", !showYours || $("othertabs").classList.contains("hide"));
+    { const left0 = lim2 - mine.length;   // 30 Nov: a row that invites the next company (mock-up 2)
+      $("addrow").classList.toggle("hide", !showYours || left0 <= 0);
+      $("addrow").innerHTML = `<b>+ Add another company</b> &nbsp;You can follow ${left0} more on your plan.`; }
     $("sec-wal").classList.toggle("hide", !picks.length);
+    $("rside").classList.toggle("hide", !picks.length); $("s-app").classList.toggle("has-r", picks.length > 0);
     if (picks.length) {
-      const full = mine.length >= lim2, left = lim2 - mine.length;
-      $("wal").innerHTML = picks.map(c => `<div class="it"><div>${c.isNew ? '<span class="tg new">NEW</span>' : ""}<button type="button" class="wn" data-find="${esc(c.name)}">${esc(c.name)}</button> <small>· ${esc(c.city || "Site not stated")} · <span style="white-space:nowrap">${fmt(c.latest)}</span></small>
+      const full = mine.length >= lim2, left = lim2 - mine.length, tease = member.plan === "free";   // Free: a teaser, the row does not open the page
+      $("wal").innerHTML = picks.map(c => `<div class="it"><div>${c.isNew ? '<span class="tg new">NEW</span>' : ""}${tease ? `<b class="wnt">${esc(c.name)}</b>` : `<button type="button" class="wn" data-find="${esc(c.name)}">${esc(c.name)}</button>`} <small>· ${esc(c.city || "Site not stated")} · <span style="white-space:nowrap">${fmt(c.latest)}</span></small>
           <p>${esc(c.moves[0].headline)}</p></div>
           <div class="wb"><button class="watch" type="button" data-follow="${esc(c.name)}" data-label="+ Watch"${full ? " disabled" : ""}>+ Watch</button><span class="wmsg"></span></div></div>`).join("")
         + `<div class="ft">${full
           ? `Your list is full (${lim2} of ${lim2}). Remove one under My accounts to watch another${member.plan === "free" ? ", or move to a paid plan to watch 10 or more" : ", or write to research@provenexa.com for a pack of 5 more"}.`
-          : `You can watch ${left} more compan${left === 1 ? "y" : "ies"} on your plan.`}</div>`;
+          : `${tease ? "Watch one to open its page. " : ""}You can watch ${left} more compan${left === 1 ? "y" : "ies"} on your plan.`}</div>`;
     }
   }
   { // 12 Nov: one company as its own page, in place of the list
     const oc = view.open ? COS.find(x => x.name === view.open) : null;
     $("s-app").classList.toggle("hide", !!view.open); $("s-co").classList.toggle("hide", !view.open);
-    $("s-co").innerHTML = view.open ? (oc ? coPage(oc) : coMissing(view.open)) : "";
+    $("s-co").innerHTML = view.open ? (oc ? (freeLocked(oc) ? coLocked(oc) : coPage(oc)) : coMissing(view.open)) : "";
   }
   $("more").classList.toggle("hide", sorted.length <= shownN);
   $("more").textContent = `Show ${Math.min(sorted.length - shownN, noFilter && !view.expanded ? 25 : 30)} more`;
@@ -1397,10 +1613,14 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-back]")) { goBack(); return; }
   const ab = e.target.closest("[data-askbrief]"); if (ab) { if (!ab.disabled) askBrief(ab); return; }
   const qo = e.target.closest("[data-qbopen]"); if (qo) { if (!qo.disabled) qbOpen(qo); return; }
-  const r = e.target.closest(".trow"); if (r) { setOpen(r.parentElement.dataset.name); return; }
+  const fop = e.target.closest("[data-freeopen]"); if (fop) { if (!fop.disabled) freeOpen(fop); return; }
+  const r = e.target.closest(".trow"); if (r) { const n = r.parentElement.dataset.name, pc = COS.find(x => x.name === n);
+    if (pc && freeLocked(pc)) { view.peek = view.peek === n ? null : n; render(); return; }   // 30 Nov: Free plan, one latest move
+    setOpen(n); return; }
   const x = e.target.closest(".chip button[data-id]"); if (x) { removeAcc(x.dataset.id); return; }
   const k = e.target.closest(".chip button[data-ask]"); if (k) { askTrack(k); return; }
 });
+$("addrow").onclick = () => { $("mine").classList.add("open"); $("b-mine").setAttribute("aria-expanded", "true"); $("company").focus(); };
 $("b-mine").onclick = () => { const o = $("mine").classList.toggle("open"); $("b-mine").setAttribute("aria-expanded", String(o)); };
 $("b-fx").onclick = () => { const o = $("fx").classList.toggle("open"); $("b-fx").setAttribute("aria-expanded", String(o)); };
 $("q").addEventListener("input", e => { view.q = e.target.value.trim(); view.shown = 30; render(); });
