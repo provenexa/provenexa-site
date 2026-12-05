@@ -91,11 +91,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 /* 5 Dec 2026 (Sumit): fuller footer in columns on a dark band; self-contained so it looks the same on every page */
 footer.big{--fbg:#111;--fink:#f2f1ed;--fdim:rgba(242,241,237,.62);--fline:rgba(242,241,237,.22);--facc:#1d5c45;
- display:block;width:100%;max-width:none;margin:48px 0 0;text-align:left;background:var(--fbg);color:var(--fink);
+ display:block;width:100%;max-width:none;margin:0;text-align:left;background:var(--fbg);color:var(--fink);
  border-top:0;padding:56px 0 26px;font:15px/1.55 "Segoe UI",Inter,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) footer.big{--fbg:#26312b;--fink:#ece9e1;--fdim:rgba(236,233,225,.6);--fline:rgba(236,233,225,.2)}}
 :root[data-theme=dark] footer.big{--fbg:#26312b;--fink:#ece9e1;--fdim:rgba(236,233,225,.6);--fline:rgba(236,233,225,.2)}
-footer.big .fwrap{max-width:1120px;margin:0 auto;padding:0 24px}
+footer.big .fwrap{max-width:1180px;margin:0 auto;padding:0 24px}
+@media (max-width:520px){footer.big .fwrap{padding:0 16px}}   /* same width as the page's own .wrap */
 html body footer.big.big:not(#_nx){text-align:left}   /* beats the members page's centred sign-in footer rule */
 footer.big a{color:var(--fink);text-decoration:none;opacity:.88}
 footer.big a:hover{opacity:1;text-decoration:underline}
