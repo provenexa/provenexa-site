@@ -435,7 +435,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
     <div class="row"><button class="btn" id="b-code" type="submit">Sign in</button>
       <button class="ghost" id="b-back" type="button">Use another email</button></div>
     <p class="msg" id="m-code"></p>
-    <p class="hnote">No code? Look in your spam folder, or see <a href="/members/help/#signin">Help</a>.</p>
+    <p class="hnote">No code? Look in your spam folder, see <a href="/members/help/#signin">Help</a>, or <a href="https://wa.me/918169603074?text=Hi%20Provenexa%2C%20my%20sign-in%20code%20did%20not%20come" target="_blank" rel="noopener">WhatsApp us</a>.</p>
   </form>
 </section>
 
@@ -624,7 +624,7 @@ const CATS = {
 
 if (!window.supabase) {   // 19 Nov: if a browser blocks the sign-in library, say so instead of showing a blank page
   const s = document.getElementById("s-email"); s.classList.remove("hide");
-  s.innerHTML = '<h1>Sign in</h1><p class="lede">Your browser blocked part of this page. Please allow provenexa.com in its privacy or shield settings, then reload.</p><p class="lede">Still stuck? Write to <a href="mailto:research@provenexa.com">research@provenexa.com</a>.</p>';
+  s.innerHTML = '<h1>Sign in</h1><p class="lede">Your browser blocked part of this page. Please allow provenexa.com in its privacy or shield settings, then reload.</p><p class="lede">Still stuck? Write to <a href="mailto:research@provenexa.com">research@provenexa.com</a> or <a href="https://wa.me/918169603074?text=Hi%20Provenexa" target="_blank" rel="noopener">WhatsApp us</a>.</p>';
   throw new Error("sign-in library blocked");
 }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1323,7 +1323,7 @@ function coPage(c) {
         ${ctx ? `<div class="cbox o7"><h5>Context</h5>${ctx}</div>` : ""}
       </div>
     </div>
-    <div class="cfoot"><span><a href="mailto:research@provenexa.com?subject=${encodeURIComponent("Mistake: " + c.name)}">Report a mistake</a> &nbsp;·&nbsp; Need the original source for a move? <a href="mailto:research@provenexa.com?subject=${encodeURIComponent("Source request: " + c.name)}">Ask us</a></span><span>© Provenexa Research</span></div>`;
+    <div class="cfoot"><span><a href="mailto:research@provenexa.com?subject=${encodeURIComponent("Mistake: " + c.name)}">Report a mistake</a> &nbsp;·&nbsp; Need the original source for a move? <a href="mailto:research@provenexa.com?subject=${encodeURIComponent("Source request: " + c.name)}">Ask us</a> &nbsp;·&nbsp; <a href="https://wa.me/918169603074?text=${encodeURIComponent("Hi Provenexa, about " + c.name + ": ")}" target="_blank" rel="noopener">WhatsApp us</a></span><span>© Provenexa Research</span></div>`;
 }
 const coMissing = name => `<button class="back" type="button" data-back>← Back to the list</button>
   <div class="chead"><div><h1>${esc(name)}</h1></div></div>
