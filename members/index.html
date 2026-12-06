@@ -1215,24 +1215,35 @@ function peekHtml(c) {
     <div class="pmv"><b>${esc(m.headline)}</b><small>${fmt(m.day, true)}${stage ? ` · Stage: ${esc(stage.toLowerCase())}` : ""} · ${esc(w)}${w.startsWith("The company") ? "" : ` · ${esc(lab)}`}</small></div>
     ${sr ? `<p><b>At this stage:</b> ${esc(sr[0])}</p>` : ""}
     <div class="plock"><b>There is more on ${esc(c.name)}.</b> ${more > 0 ? `${more} earlier dated move${more === 1 ? "" : "s"}, our view,` : "Our view"} and one question to ask on the call.
-      <div class="pbtn"><button class="btn" type="button" data-follow="${esc(c.name)}" data-label="Follow ${esc(c.name)}"${full ? " disabled" : ""}>Follow ${esc(c.name)}</button><span class="pmsg"></span><button class="ghost" type="button" data-freeopen="${esc(c.name)}"${left ? "" : " disabled"}>Open it this once</button><span class="pmsg"></span></div>
+      <div class="pbtn"><button class="btn" type="button" data-follow="${esc(c.name)}" data-label="Follow ${esc(c.name)}"${full ? " disabled" : ""}>Follow ${esc(c.name)}</button><span class="pmsg"></span>${left ? `<button class="ghost" type="button" data-freeopen="${esc(c.name)}">Open it this once</button><span class="pmsg"></span>` : `<span class="pmsg">${opensUsedLine()}</span>`}</div>
       <p class="small">You follow ${mine.length} of ${lim} companies${full ? ". Remove one under My accounts to follow this one" : ""}. You can also open ${FREE_OPEN_MONTH} other companies a month: ${left} left. <a href="/pricing/">See the plans</a> for more.</p></div></div>`;
 }
 const coLocked = c => `<button class="back" type="button" data-back>← Back to the list</button>
   <div class="chead"><div><h1>${esc(c.name)}</h1><div class="cmeta"><span>${esc(c.city || "Site not stated")}</span></div></div></div>
   <div style="margin-top:22px">${peekHtml(c)}</div>`;
+// 6 Dec 2026 (Sumit: the greyed-out "Open it this once" looked broken): when the month's opens are used, say so
+function opensUsedLine() {
+  const now = new Date(), nxt = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const mon = d => d.toLocaleDateString("en-GB", {month: "long"});
+  return `Your ${FREE_OPEN_MONTH} opens for ${mon(now)} are used. They come back on 1 ${mon(nxt)}. Follow it instead, or see the plans.`;
+}
+// 6 Dec 2026 (Sumit: "open it as ... a new tab in the browser .. so the focus is not lost"): a company opened from
+// the list opens in a new tab; the list stays where it was. Links to a company carry #c=<name> (read at load).
+const coUrl = n => location.pathname + "#c=" + encodeURIComponent(n);
 async function freeOpen(btn) {
   const company = btn.dataset.freeopen, k = company.toLowerCase(), msg = btn.nextElementSibling;
   if (qbOpens().size >= FREE_OPEN_MONTH) { msg.textContent = `Your ${FREE_OPEN_MONTH} for this month are used.`; return; }
   btn.disabled = true; btn.textContent = "Opening…";
+  const tab = window.open("about:blank", "_blank");
   if (qbOpens.db) {
     const {error} = await sb.from("quick_brief_opens").insert({company, month: qbMonth()});
-    if (error && error.code !== "23505") { btn.disabled = false; btn.textContent = "Open it this once"; msg.textContent = error.code === "42501" ? "Your opens for this month are used." : "Could not open it just now. Please try again."; return; }
+    if (error && error.code !== "23505") { if (tab) tab.close(); btn.disabled = false; btn.textContent = "Open it this once"; msg.textContent = error.code === "42501" ? "Your opens for this month are used." : "Could not open it just now. Please try again."; return; }
   } else {
     try { localStorage.setItem("nm-qb-" + qbMonth(), JSON.stringify([...qbOpens(), k])); } catch (e) {}
   }
   qbOpens().add(k); view.peek = null;
-  if (view.open === company) render(); else setOpen(company);
+  if (view.open === company) { if (tab) tab.close(); render(); return; }
+  if (tab) { tab.location.href = coUrl(company); render(); } else setOpen(company);
 }
 // 12 Nov 2026 DRAFT: follow a company from its own panel; the line shows how many accounts the plan has left
 function followHtml(c) {
@@ -1742,6 +1753,7 @@ document.addEventListener("click", e => {
   const fop = e.target.closest("[data-freeopen]"); if (fop) { if (!fop.disabled) freeOpen(fop); return; }
   const r = e.target.closest(".trow"); if (r) { const n = r.parentElement.dataset.name, pc = COS.find(x => x.name === n);
     if (pc && freeLocked(pc)) { view.peek = view.peek === n ? null : n; render(); return; }   // 30 Nov: Free plan, one latest move
+    if (!view.open) { const w = window.open(coUrl(n), "_blank"); if (w) return; }   // 6 Dec: new tab; falls back if blocked
     setOpen(n); return; }
   const x = e.target.closest(".chip button[data-id]"); if (x) { removeAcc(x.dataset.id); return; }
   const k = e.target.closest(".chip button[data-ask]"); if (k) { askTrack(k); return; }
