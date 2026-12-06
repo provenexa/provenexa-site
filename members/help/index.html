@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Help · Next Moves</title>
+<link rel="icon" type="image/svg+xml" href="/assets/nm-icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/nm-icon-32.png">
+<link rel="apple-touch-icon" href="/assets/nm-apple-touch-icon.png">
 <meta name="description" content="Short answers on signing in, the stages, your accounts, briefs and alerts in Next Moves.">
 <!-- 23 Nov 2026 (Sumit, 19 Nov: "build it for launch"): the members help page. Minimal, same Swiss look as /members/.
      Facts here follow the members page and the pricing page; change them together. No source or method names. -->
@@ -23,6 +26,12 @@ a{color:var(--acc)}
 .brand .bt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .brand .by{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .brand b{color:var(--acc)}
+
+/* 6 Dec 2026 (Sumit: "Yes, place it"): the final NEXT MOVES wordmark next to the Provenexa P; light or dark file by theme */
+.brand .bt{align-items:center;gap:6px 22px;padding:6px 0;flex:1;justify-content:space-between}.wm{height:58px;width:auto;display:block}.wm-d{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .wm-l{display:none}:root:not([data-theme=light]) .wm-d{display:block}}
+:root[data-theme=dark] .wm-l{display:none}:root[data-theme=dark] .wm-d{display:block}
+@media (max-width:640px){.wm{height:44px}.brand .bt{padding:4px 0}}
 .logo{width:36px;height:36px;flex:none}
 .ghost{margin-left:auto;background:transparent;color:var(--body);border:1px solid var(--hair);border-radius:0;padding:6px 10px;font:600 13px var(--sans);cursor:pointer}
 main{flex:1 0 auto;width:100%;max-width:760px;margin:0 auto;padding:22px 20px 40px}
@@ -85,8 +94,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
 <body>
 <header class="topbar"><div class="top">
   <a class="brand" href="/members/">
-    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><path d="M36 104 V24 H68 a26 26 0 0 1 0 52 H36" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="square" stroke-linejoin="miter"/><rect x="88" y="6" width="24" height="24" fill="var(--acc)"/></svg>
-    <span class="bt"><span>Next <b>Moves</b></span><span class="by">by Provenexa Research</span></span>
+    <span class="bt"><img class="wm wm-l" src="/assets/next-moves-wordmark-light.svg" alt="Next Moves" width="172" height="58"><img class="wm wm-d" src="/assets/next-moves-wordmark-dark.svg" alt="" aria-hidden="true" width="172" height="58"><span class="by">by Provenexa Research</span></span>
   </a>
   <button class="ghost" id="theme" type="button">Dark</button>
 </div></header>

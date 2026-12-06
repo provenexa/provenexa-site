@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Next Moves · Provenexa</title>
+<link rel="icon" type="image/svg+xml" href="/assets/nm-icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/nm-icon-32.png">
+<link rel="apple-touch-icon" href="/assets/nm-apple-touch-icon.png">
 <meta property="og:title" content="Next Moves · Provenexa">
 <meta property="og:description" content="See which companies you sell to are moving, each move with its date. Sign in with a one-time code by email, no password.">
 <meta property="og:type" content="website">
@@ -117,6 +120,12 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .brand .bt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .brand .by{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .brand b{color:var(--acc)}
+
+/* 6 Dec 2026 (Sumit: "Yes, place it"): the final NEXT MOVES wordmark next to the Provenexa P; light or dark file by theme */
+.brand .bt{align-items:center;gap:6px 22px;padding:6px 0;flex:1;justify-content:space-between}.wm{height:58px;width:auto;display:block}.wm-d{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .wm-l{display:none}:root:not([data-theme=light]) .wm-d{display:block}}
+:root[data-theme=dark] .wm-l{display:none}:root[data-theme=dark] .wm-d{display:block}
+@media (max-width:640px){.wm{height:44px}.brand .bt{padding:4px 0}}
 .logo{width:36px;height:36px;flex:none}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:9px 14px;font-weight:600}
@@ -396,8 +405,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
 <body>
 <header class="topbar"><div class="top">
   <a class="brand" href="https://provenexa.com/">
-    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><path d="M36 104 V24 H68 a26 26 0 0 1 0 52 H36" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="square" stroke-linejoin="miter"/><rect x="88" y="6" width="24" height="24" fill="var(--acc)"/></svg>
-    <span class="bt"><span>Next <b>Moves</b></span><span class="by">by Provenexa Research</span></span>
+    <span class="bt"><img class="wm wm-l" src="/assets/next-moves-wordmark-light.svg" alt="Next Moves" width="172" height="58"><img class="wm wm-d" src="/assets/next-moves-wordmark-dark.svg" alt="" aria-hidden="true" width="172" height="58"><span class="by">by Provenexa Research</span></span>
   </a>
   <div class="tabs hide" id="tabs" role="tablist">
     <button data-cat="gcc">New India centres</button>
@@ -600,27 +608,27 @@ const STATES = ["Maharashtra", "Gujarat", "Karnataka", "Tamil Nadu", "Telangana"
   "Andhra Pradesh", "West Bengal", "Odisha", "Rajasthan", "Madhya Pradesh", "Kerala", "Punjab"];
 // 12 Nov 2026 DRAFT: the number tiles filter the list. A tile that means one stage sets the stage filter ("stage:x");
 // the others set a pick ("pick:x") with its own test and its label for the 'Showing' line.
-const PICK = {openg: c => ["opened", "growing"].includes(c.stage),
-  started30: c => c.stage === "started" && c.latest >= daysAgo(30),
-  orders30: c => c.stage === "orders" && c.latest >= daysAgo(30),
+const PICK = {openg: c => ["opened", "growing"].includes(c.rowStage),
+  started30: c => c.rowStage === "started" && c.latest >= daysAgo(30),
+  orders30: c => c.rowStage === "orders" && c.latest >= daysAgo(30),
   mineweek: c => c.yours && c.latest >= daysAgo(7)};
 const PICKL = {openg: "Opened their centre", started30: "Started in the last 30 days", orders30: "Won an order in the last 30 days", mineweek: "My accounts that moved this week"};
 const CATS = {
   gcc: {h1: s => `New India centres in ${s}`, lede: "Global companies setting up teams in India (GCCs, global capability centres), from their first quiet steps. Newest moves first.",
         ladh: "Where each centre stands", noun: "centres", estn: "established centre",
         st: [["registered", "Set up, not hiring yet"], ["quiet", "Hiring quietly"], ["announced", "Announced"], ["opened", "Opened"], ["growing", "Growing"]],
-        tiles: L => [[L.filter(x => x.stage === "quiet").length, "hiring quietly", "stage:quiet"],
+        tiles: L => [[L.filter(x => x.rowStage === "quiet").length, "hiring quietly", "stage:quiet"],
                      [L.filter(PICK.openg).length, "opened", "pick:openg"]]},
   plant: {h1: s => `Plants in ${s}, from approval to start`, lede: "New and growing plants, and the contract workers and apprentices they are likely to need. Newest moves first.",
           ladh: "Where each plant stands", noun: "plants",
           st: [["clearance", "Applied for approval"], ["planned", "Planned"], ["building", "Being built"], ["started", "Started"]],
           tiles: L => [[L.filter(PICK.started30).length, "started in 30 days", "pick:started30"],
-                       [L.filter(x => x.stage === "clearance").length, "applied for approval", "stage:clearance"]]},
+                       [L.filter(x => x.rowStage === "clearance").length, "applied for approval", "stage:clearance"]]},
   supplier: {h1: s => `Industrial suppliers in ${s}, winning work`, lede: "Suppliers winning orders and adding capacity: more shifts, contract workers and vendors follow. Newest moves first.",
              ladh: "Where each supplier stands", noun: "suppliers",
              st: [["orders", "Won an order"], ["capacity", "Adding capacity"]],
              tiles: L => [[L.filter(PICK.orders30).length, "won an order in 30 days", "pick:orders30"],
-                          [L.filter(x => x.stage === "capacity").length, "adding capacity", "stage:capacity"]]}
+                          [L.filter(x => x.rowStage === "capacity").length, "adding capacity", "stage:capacity"]]}
 };
 
 if (!window.supabase) {   // 19 Nov: if a browser blocks the sign-in library, say so instead of showing a blank page
@@ -806,7 +814,8 @@ async function loadAll() {
   const pAcc = sb.from("my_accounts").select("id, company, added_at").order("added_at", {ascending: false});
   // the database returns only what this member's plan allows (their category and state, Free a week late, plus their own accounts)
   const pMoves = allRows((c, o) => sb.from("moves").select(c, o).order("day", {ascending: false}).order("id"),
-    ["company, day, kind_label, headline, url, category, stage, city, state, loaded_at, tier, states",   // 22 Nov: states (SQL 029)
+    ["company, day, kind_label, headline, url, category, stage, city, state, loaded_at, tier, states, row_stage",
+     "company, day, kind_label, headline, url, category, stage, city, state, loaded_at, tier, states",   // 22 Nov: states (SQL 029)
      "company, day, kind_label, headline, url, category, stage, city, state, loaded_at, tier",
      "company, day, kind_label, headline, url, category, stage, city, state, loaded_at"], 20000);   // before SQL 016: no groups yet
   const pReads = allRows((c, o) => sb.from("account_reads").select(c, o).order("company"), ["company, read"]);
@@ -837,8 +846,8 @@ async function loadAll() {
   const by = new Map();
   for (const r of rows) {
     const k = r.company.toLowerCase();
-    if (!by.has(k)) by.set(k, {name: r.company, category: r.category, stage: r.stage, city: r.city, state: r.state, tier: r.tier ? String(r.tier) : "", latest: r.day, moves: []});
-    else if (!by.get(k).category && r.category) Object.assign(by.get(k), {category: r.category, stage: r.stage, city: r.city, state: r.state});   // 17 Nov 2026
+    if (!by.has(k)) by.set(k, {name: r.company, category: r.category, stage: r.stage, rowStage: r.row_stage || r.stage, city: r.city, state: r.state, tier: r.tier ? String(r.tier) : "", latest: r.day, moves: []});
+    else if (!by.get(k).category && r.category) Object.assign(by.get(k), {category: r.category, stage: r.stage, rowStage: r.row_stage || r.stage, city: r.city, state: r.state});   // 17 Nov 2026
     by.get(k).moves.push(r);
   }
   READS = new Map();
@@ -1165,7 +1174,7 @@ function qbAllowed(c) {
 const freeLocked = c => member.plan === "free" && !c.yours && !!c.category && !qbOpens().has(c.name.toLowerCase());
 function peekHtml(c) {
   const tab = (c.moves || []).filter(m => m.category), ms = tab.length ? tab : (c.moves || []), m = ms[0];
-  const [w, lab] = qbBasis(m), stage = stageLabel(c), sr = (STAGE_READ[c.category] || {})[c.stage];
+  const [w, lab] = qbBasis(m), mStage = m.row_stage || c.stage, stage = ((CATS[c.category] || {st: []}).st.find(s => s[0] === mStage) || [, ""])[1], sr = (STAGE_READ[c.category] || {})[mStage];
   const lim = (LIMITS[member.plan] ?? 3) + (member.extra_accounts || 0), full = mine.length >= lim;
   const left = Math.max(0, FREE_OPEN_MONTH - qbOpens().size), more = ms.length - 1;
   return `<div class="peek"><h5>Latest move</h5>
@@ -1489,17 +1498,17 @@ function render() {
   // filters with counts
   const q = view.q.toLowerCase();
   const textHit = c => !q || c.name.toLowerCase().includes(q) || (c.city || "").toLowerCase().includes(q);
-  const stageCount = s => base.filter(c => (!s || c.stage === s) && (!view.city || (c.city || "Site not stated") === view.city)).length;
+  const stageCount = s => base.filter(c => (!s || c.rowStage === s) && (!view.city || (c.city || "Site not stated") === view.city)).length;
   $("f-stage").innerHTML = [["", "All stages"], ...C.st].map(([k, l]) =>
     `<button data-stage="${k}" aria-pressed="${view.stage === k}"${meanOf(l) ? ` title="${esc(meanOf(l))}"` : ""}>${esc(l)}<span>${stageCount(k)}</span></button>`).join("");
   const cityCounts = {};
-  for (const c of base.filter(c => !view.stage || c.stage === view.stage)) { const k = c.city || "Site not stated"; cityCounts[k] = (cityCounts[k] || 0) + 1; }
+  for (const c of base.filter(c => !view.stage || c.rowStage === view.stage)) { const k = c.city || "Site not stated"; cityCounts[k] = (cityCounts[k] || 0) + 1; }
   const cities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]);
   const total = cities.reduce((s, x) => s + x[1], 0);
   // 4 Nov (Sumit): the size-and-pace groups are our internal classification: kept on the Ask page, not shown to members
   const hasTier = false;
   $("h-tier").classList.toggle("hide", !hasTier);
-  const tierCount = t => base.filter(c => (!t || c.tier === t) && (!view.stage || c.stage === view.stage) && (!view.city || (c.city || "Site not stated") === view.city)).length;
+  const tierCount = t => base.filter(c => (!t || c.tier === t) && (!view.stage || c.rowStage === view.stage) && (!view.city || (c.city || "Site not stated") === view.city)).length;
   $("f-tier").innerHTML = hasTier ? [["", "All companies"], ...TIERS].map(([k, l]) =>
     `<button data-tier="${k}" aria-pressed="${view.tier === k}">${esc(l)}<span>${tierCount(k)}</span></button>`).join("") : "";
   $("f-city").innerHTML = [`<button data-city="" aria-pressed="${!view.city}">All cities<span>${total}</span></button>`]
@@ -1536,7 +1545,7 @@ function render() {
   // Your accounts from other tabs show only when searched; a line above the list points to them.
   const TABN = LANE;   // 4 Nov: suppliers tab hidden; its accounts show under "outside these tabs"
   const pk = PICK[view.pick];   // 12 Nov: a tile's pick
-  const list = base.filter(c => (!view.tier || c.tier === view.tier) && (!view.stage || c.stage === view.stage) && (!view.city || (c.city || "Site not stated") === view.city) && textHit(c) && (!pk || pk(c)));
+  const list = base.filter(c => (!view.tier || c.tier === view.tier) && (!view.stage || c.rowStage === view.stage) && (!view.city || (c.city || "Site not stated") === view.city) && textHit(c) && (!pk || pk(c)));
   const extra = yoursAll.filter(c => !list.includes(c) && textHit(c) && !view.tier && !view.stage && !view.city && (!pk || pk(c))
     && (view.q || c.category === member.category || view.pick === "mineweek" || view.onlyMine));   // accounts with moves outside the tabs: named in the line above, shown when tapped
   { const other = {}; for (const c of yoursAll) if (!oneLane && TABN[c.category] && c.category !== member.category) other[c.category] = (other[c.category] || 0) + 1;
@@ -1556,7 +1565,7 @@ function render() {
   const sorted = fold ? all.filter(c => !folded.includes(c)) : all;
   $("count").textContent = `${all.length} ${above.size ? "more " : ""}compan${all.length === 1 ? "y" : "ies"} · newest first`;
   const shownN = noFilter && !view.expanded ? (sorted.length <= 7 ? 7 : 5) : view.shown;   // 14 Nov (Sumit): 5 rows, then "Show N more"
-  const label = (c) => ((CATS[c.category] || {st: []}).st.find(s => s[0] === c.stage) || [, c.category ? "" : "Your account"])[1];
+  const label = (c) => ((CATS[c.category] || {st: []}).st.find(s => s[0] === c.rowStage) || [, c.category ? "" : "Your account"])[1];
   // 12 Nov DRAFT: the stage in words, with 'watching' under it (the coloured letters and their legend are gone)
   const stageWords = (c) => `<span class="stw"${c.category && meanOf(label(c)) ? ` title="${esc(meanOf(label(c)))}"` : ""}>${esc(c.category ? label(c) : "")}${!(READS.get(c.name.toLowerCase()) || {}).s && watching(c) ? '<small title="Fewer than two moves in the last 30 days">watching</small>' : ""}</span>`;
   { // 12 Nov DRAFT: the 'Showing' line: the filters in force, each with an x, and two switches
