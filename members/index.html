@@ -639,7 +639,7 @@ if (!window.supabase) {   // 19 Nov: if a browser blocks the sign-in library, sa
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // 6 Dec 2026: ACTIVITY LOG (rule "We know what members do on the pages"; privacy page says so in one line).
 // For us only: rows go to member_activity, which members can add to but never read. Batched; never blocks the page.
-let actOn = false, actTimer = null, actOpen = null, actSignin = false;
+let actOn = false, actTimer = null, actOpen = null, actSignin = false, actPage = false;
 const ACT = [];
 function track(action, company, detail) {
   if (!actOn) return;
@@ -1840,6 +1840,8 @@ document.addEventListener("click", e => { const u = e.target.closest("[data-upg]
 let myEmail = "";   // 25 Nov: for the Razorpay brief page prefill
 let wasIn = false;   // 20 Nov: after sign-out nothing the member saw may stay on screen (shared computers): reload clean
 function onSession(session) {
+  actOn = !!session;   // 6 Dec: the activity log runs whenever a member is signed in
+  if (session && !actPage) { actPage = true; track("open_page"); }
   if (session) {
     wasIn = true;
     myEmail = session.user.email || ""; emailKeep(myEmail.toLowerCase());
@@ -1857,7 +1859,6 @@ sb.auth.onAuthStateChange((_e, session) => {
   actOn = !!session;
   onSession(session);
   if (session && _e === "SIGNED_IN" && !actSignin) { actSignin = true; track("signin", null, {how: (session.user.app_metadata || {}).provider || "email"}); }
-  if (session && _e === "INITIAL_SESSION") track("open_page", null, {returning: true});
 });
 sb.auth.getSession().then(({data}) => onSession(data.session));
 </script>
