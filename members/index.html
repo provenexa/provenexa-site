@@ -400,6 +400,7 @@ footer.big .fbot{display:flex;justify-content:space-between;align-items:center;g
 footer.big .fbot p{margin:0}
 footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:transparent;padding:5px 10px;font:600 13px "Segoe UI",Arial,sans-serif;cursor:pointer;margin-left:8px}
 @media (max-width:860px){footer.big .fcols{grid-template-columns:1fr 1fr;gap:28px}footer.big .fc1,footer.big .fc5{grid-column:1/-1}}
+.oauth{margin-top:14px}.oauth .or{display:flex;align-items:center;gap:10px;font-size:13px;opacity:.7;margin:6px 0 10px}.oauth .or:before,.oauth .or:after{content:"";flex:1;border-top:1px solid currentColor;opacity:.4}.oauth .wide{display:block;width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -430,6 +431,9 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
     <div id="ts" class="ts"></div>
     <div class="row"><button class="btn" id="b-email" type="submit">Send me a code</button></div>
     <p class="msg" id="m-email"></p>
+    <div class="oauth hide" id="oauth"><p class="or"><span>or</span></p>
+      <button class="ghost wide" type="button" data-oauth="google" id="b-google">Continue with Google</button>
+      <button class="ghost wide" type="button" data-oauth="azure" id="b-azure">Continue with Microsoft</button></div>
     <p style="font-size:13px;opacity:.8;margin-top:12px">Free to start. By signing in you agree to our <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy policy</a>. <a href="/pricing/">See the plans</a>.</p>
   </form>
 </section>
@@ -1230,6 +1234,23 @@ function opensUsedLine() {
 // 6 Dec 2026 (Sumit: "open it as ... a new tab in the browser .. so the focus is not lost"): a company opened from
 // the list opens in a new tab; the list stays where it was. Links to a company carry #c=<name> (read at load).
 const coUrl = n => location.pathname + "#c=" + encodeURIComponent(n);
+// 6 Dec 2026 (rule 'Sign-up made easy', 29 Nov: any email, or one tap with Google or Microsoft). A button shows only
+// once its sign-in is set up and tested; switch one on here. The email code stays the third way.
+const OAUTH_ON = {google: true, azure: false};
+(function oauthButtons() {
+  const on = Object.entries(OAUTH_ON).filter(([, v]) => v).map(([k]) => k);
+  if (!on.length) return;
+  $("oauth").classList.remove("hide");
+  for (const k of ["google", "azure"]) if (!OAUTH_ON[k]) $("b-" + k).remove();
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-oauth]"); if (!b) return;
+    b.disabled = true;
+    const provider = b.dataset.oauth;
+    const {error} = await sb.auth.signInWithOAuth({provider, options: {redirectTo: location.origin + "/members/",
+      scopes: provider === "azure" ? "email openid profile" : undefined}});
+    if (error) { b.disabled = false; say("m-email", "That did not work just now. Please try again, or use the email code."); }
+  });
+})();
 async function freeOpen(btn) {
   const company = btn.dataset.freeopen, k = company.toLowerCase(), msg = btn.nextElementSibling;
   if (qbOpens().size >= FREE_OPEN_MONTH) { msg.textContent = `Your ${FREE_OPEN_MONTH} for this month are used.`; return; }
