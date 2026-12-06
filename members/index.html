@@ -637,6 +637,40 @@ if (!window.supabase) {   // 19 Nov: if a browser blocks the sign-in library, sa
   throw new Error("sign-in library blocked");
 }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// 6 Dec 2026: ACTIVITY LOG (rule "We know what members do on the pages"; privacy page says so in one line).
+// For us only: rows go to member_activity, which members can add to but never read. Batched; never blocks the page.
+let actOn = false, actTimer = null, actOpen = null, actSignin = false;
+const ACT = [];
+function track(action, company, detail) {
+  if (!actOn) return;
+  try {
+    ACT.push({action: String(action).slice(0, 40), page: (location.pathname + (view && view.open ? "#company" : "")).slice(0, 120),
+              company: company ? String(company).slice(0, 200) : null, detail: detail || null});
+    clearTimeout(actTimer);
+    if (ACT.length >= 20) flushAct(); else actTimer = setTimeout(flushAct, 6000);
+  } catch (e) { /* the log must never break the page */ }
+}
+function flushAct() {
+  if (!ACT.length) return;
+  const batch = ACT.splice(0, ACT.length);
+  sb.from("member_activity").insert(batch).then(() => {}, () => {});
+}
+addEventListener("pagehide", flushAct);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAct(); });
+document.addEventListener("click", e => {
+  const el = e.target.closest("button, a, summary, [data-tab], [data-f], [role=tab]");
+  if (!el || el.closest("#s-email, #s-code")) return;
+  const label = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60);
+  const co = el.dataset.follow || el.dataset.askbrief || el.dataset.ask || el.dataset.co || null;
+  track("click", co, {label, id: el.id || undefined, href: el.tagName === "A" ? (el.getAttribute("href") || "").slice(0, 120) : undefined});
+}, true);
+let actQ = null;
+document.addEventListener("input", e => {
+  if (!e.target || !["q", "company"].includes(e.target.id)) return;
+  clearTimeout(actQ);
+  const box = e.target.id, v = (e.target.value || "").trim();
+  if (v.length >= 3) actQ = setTimeout(() => track("search", null, {q: v.slice(0, 80), box}), 1500);
+});
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
@@ -1212,6 +1246,7 @@ function followHtml(c) {
   return `<div class="follow"><button class="fbtn" type="button" data-follow="${esc(c.name)}"${full ? " disabled" : ""}>+ Follow</button><span>${full ? `${used}. Remove one under My accounts to follow this company.` : used}</span></div>`;
 }
 async function followAcc(btn) {
+  track("follow", btn.dataset.follow);
   btn.disabled = true; btn.textContent = "Adding…";
   const {error} = await sb.from("my_accounts").insert({company: btn.dataset.follow});
   if (error && error.code !== "23505") { btn.disabled = false; btn.textContent = btn.dataset.label || "+ Follow"; btn.nextElementSibling.textContent = error.message || "Could not add it. Please try again."; return; }
@@ -1246,6 +1281,7 @@ function askBriefHtml(c) {
   return `<div class="askrow"><button class="askb" type="button" data-askbrief="${esc(c.name)}">Ask us for the full brief</button><span>We write it within one working day, from what the public record supports.</span></div>`;
 }
 async function askBrief(btn) {
+  track("ask_brief", btn.dataset.askbrief);
   const company = btn.dataset.askbrief;
   btn.disabled = true; btn.textContent = "Sending…";
   const {error} = await sb.from("brief_requests").insert({company});
@@ -1479,6 +1515,7 @@ function renderStart() {
   $("st-sugg").innerHTML = sug.length ? "Moving in your lane: " + sug.map(c => `<button type="button" data-stpick="${esc(c.name)}">${esc(c.name)}</button>`).join("") : "";
 }
 function render() {
+  if (view.open && view.open !== actOpen) { actOpen = view.open; track("open_company", view.open); } else if (!view.open) actOpen = null;
   if (needStart()) {
     $("s-app").classList.add("hide"); $("s-co").classList.add("hide");
     for (const x of ["tabs", "state"]) $(x).classList.add("hide");
@@ -1736,6 +1773,7 @@ $("f-add").onsubmit = async e => {
 // "Ask us to track it": only the company name goes to us, not who asked
 function askedList() { try { return JSON.parse(localStorage.getItem("nm-asked") || "[]"); } catch (e) { return []; } }
 async function askTrack(btn) {
+  track("ask_track", btn.dataset.ask);
   const company = btn.dataset.ask;
   btn.disabled = true; btn.textContent = "Sending…";
   const {error} = await sb.from("track_requests").insert({company});
@@ -1815,7 +1853,12 @@ function onSession(session) {
     else if (emailKnown()) { $("email").value = emailKnown(); say("m-email", "Welcome back. Your email is filled in: press the button and we send your code."); }   // 30 Nov: returning member
   }
 }
-sb.auth.onAuthStateChange((_e, session) => onSession(session));
+sb.auth.onAuthStateChange((_e, session) => {
+  actOn = !!session;
+  onSession(session);
+  if (session && _e === "SIGNED_IN" && !actSignin) { actSignin = true; track("signin", null, {how: (session.user.app_metadata || {}).provider || "email"}); }
+  if (session && _e === "INITIAL_SESSION") track("open_page", null, {returning: true});
+});
 sb.auth.getSession().then(({data}) => onSession(data.session));
 </script>
 <!-- visit count (26 Nov 2026): GoatCounter, no cookies, no personal data; same account as the home page -->
