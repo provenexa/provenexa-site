@@ -80,6 +80,7 @@ a{color:var(--acc)}
 h1.pitch{font-size:clamp(24px,2.5vw,32px);line-height:1.2;letter-spacing:-.02em}
 h1.pitch .g{display:block;color:var(--acc);font-size:clamp(52px,6.4vw,84px);line-height:1;letter-spacing:-.04em;margin-bottom:14px}
 h1{font-size:clamp(36px,5vw,60px);line-height:1.03;font-weight:800;letter-spacing:-.04em;margin:18px 0 18px;color:var(--ink)}
+.for{font-size:clamp(15px,1.35vw,17px);font-weight:700;color:var(--body);margin:0 0 12px;max-width:52ch}
 .lead{font-size:clamp(16px,1.5vw,19px);color:var(--body);margin:0 0 28px;max-width:52ch}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line);max-width:620px}
@@ -251,6 +252,12 @@ footer.big .fbot{display:flex;justify-content:space-between;align-items:center;g
 footer.big .fbot p{margin:0}
 footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:transparent;padding:5px 10px;font:600 13px "Segoe UI",Arial,sans-serif;cursor:pointer;margin-left:8px}
 @media (max-width:860px){footer.big .fcols{grid-template-columns:1fr 1fr;gap:28px}footer.big .fc1,footer.big .fc5{grid-column:1/-1}}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.tags span{background:var(--card);border:1px solid var(--line);padding:7px 12px;font-size:14.5px;font-weight:700;color:var(--ink)}
+section.compact{padding:32px 0}
+.appgrid.single{grid-template-columns:1fr}
+.appgrid.single .appmain{border-right:0;border-bottom:0}
+.appgrid.single .appmain p{max-width:64ch}
 </style>
 </head>
 <body>
@@ -280,15 +287,16 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
     <div class="copy">
       <span class="kicker">Next Moves</span>
       <h1 class="pitch"><span class="g">Pitch first.</span>Timing is everything in sales.<br>Catch company growth early.</h1>
-      <p class="lead">New plants, branch roll-outs, global centres, big orders and people changes. We follow what India's companies are about to do and tell your sales team who to call, why now and what to say, often months before the news.</p>
+      <p class="for">For staffing, facility and B2B sales teams in India.</p>
+      <p class="lead">New plants, branch roll-outs, global centres, big orders and people changes. We follow what India's companies are about to do. We tell your sales team who to call, why now and what to say, often months before the news.</p>
       <div class="btns"><a class="cta acc" href="members/">Sign up free</a><a class="cta ghost" href="#inside">See inside</a></div>
       <p class="fine">Free plan. No card, no password. Your email and a code.</p>
       <div class="stats">
         <div><b>11,000+</b><span>companies watched across India, and growing</span></div>
         <div><b>9 in 10</b><span>companies listed on the NSE are on our list</span></div>
-        <div><b id="pm-count">300+</b><span>companies made a new plant or office move in the last 30 days</span></div>
+        <div><b id="pm-count">240+</b><span>companies made a new plant or office move in the last 30 days</span></div>
       </div>
-      <p class="asof" id="pm-asof">Updated 21 Nov 2026.</p>
+      <p class="asof" id="pm-asof">Updated 6 Dec 2026.</p>
     </div>
     <div class="rec" aria-label="One real move from our record, step by step">
       <div class="rh">From our record<span>one real move, step by step</span></div>
@@ -307,19 +315,19 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
 
 <main>
 
-  <section class="apps" id="recent">
+  <section class="apps" id="recent" data-expires="2026-12-20">
     <div class="wrap">
       <span class="eyebrow">Recent moves</span>
-      <h2>What moved in Maharashtra, 12 to 20 November</h2>
+      <h2>What moved in Maharashtra, 12 to 27 November</h2>
       <p class="sub">From our record. On the free plan, moves come a week late, except on your own 3 accounts. Paid members see every move the same day, with a quick brief on the accounts they follow.</p>
       <table class="recent">
         <thead><tr><th>Date</th><th>Company</th><th>Place</th><th>What moved</th><th>Stage</th></tr></thead>
         <tbody>
+          <tr><td class="d">27 Nov</td><td class="c">BPCL</td><td class="p">Rasayani, Raigad</td><td class="w">Opened a new lubricant blending plant and base oil terminal</td><td class="s">Opened</td></tr>
+          <tr><td class="d">23 Nov</td><td class="c">Highness Microelectronics</td><td class="p">Rabale, Navi Mumbai</td><td class="w">Started a new glass-cutting line</td><td class="s">Started</td></tr>
           <tr><td class="d">20 Nov</td><td class="c">Barry Callebaut</td><td class="p">Baramati, Pune</td><td class="w">Opened a larger factory for chocolate specialties</td><td class="s">Opened</td></tr>
-          <tr><td class="d">20 Nov</td><td class="c">Bombay Coated and Special Steels</td><td class="p">Supa, Ahilyanagar</td><td class="w">Took possession of an 8.48-acre industrial plot</td><td class="s">Land taken</td></tr>
-          <tr><td class="d">17 Nov</td><td class="c">NORD India</td><td class="p">Talegaon, Pune</td><td class="w">Broke ground on a Rs 400-crore plant</td><td class="s">Being built</td></tr>
-          <tr><td class="d">13 Nov</td><td class="c">Godawari Power and Ispat</td><td class="p">Auric, Chhatrapati Sambhajinagar</td><td class="w">Board approved Rs 135 crore for a 3 GWh battery storage project</td><td class="s">Announced</td></tr>
-          <tr><td class="d">12 Nov</td><td class="c">Rama Phosphates</td><td class="p">Nardana, Dhule</td><td class="w">Started trial production at its new fertiliser plant</td><td class="s">Trial runs</td></tr>
+          <tr><td class="d">15 Nov</td><td class="c">Toyoda Gosei</td><td class="p">Bidkin, Chhatrapati Sambhajinagar</td><td class="w">Plans a Rs 575-crore car parts plant, production from 2029 (reported)</td><td class="s">Announced</td></tr>
+          <tr><td class="d">12 Nov</td><td class="c">ZF Steering</td><td class="p">Supa, Ahilyanagar</td><td class="w">Started production at a new aluminium plant</td><td class="s">Started</td></tr>
         </tbody>
       </table>
       <p class="fine">Dates are when the move was first made public. Based on official sources.</p>
@@ -330,6 +338,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
     <div class="wrap">
       <span class="eyebrow">See inside</span>
       <h2>What members see every morning</h2>
+      <p class="sub">Not a database to dig through. A short list of companies that are moving, in your trade and your states, with what to do about each.</p>
       <div class="inside">
         <div class="shot"><div class="bar">The members page today · sample companies</div><img src="assets/members-sample.png" alt="The members page: your accounts first, then companies worth a look, then a list of companies that moved, each with its latest move, stage and date" loading="lazy" width="1200" height="1080"></div>
         <div class="calls">
@@ -343,58 +352,21 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
       </div>
     </div>
   </section>
-  <section class="story" id="engine">
-    <div class="wrap">
-      <span class="eyebrow">The engine</span>
-      <h2>From scattered information to something you can act on</h2>
-      <p class="sub">Nobody lists what a company will do next. The signs are spread across thousands of public records, company announcements and regional newspapers in many languages. We read them every day, check them and connect them.</p>
-      <div class="steps">
-        <div class="step">
-          <div class="ic"><svg viewBox="0 0 96 80" aria-hidden="true"><defs><linearGradient id="s1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ED8E7"/><stop offset="1" stop-color="#3FA9D0"/></linearGradient></defs><rect x="6" y="10" width="20" height="20" rx="6" fill="url(#s1)"/><rect x="60" y="6" width="14" height="14" rx="4" fill="url(#s1)" opacity=".8"/><rect x="36" y="34" width="12" height="12" rx="4" fill="url(#s1)" opacity=".9"/><rect x="72" y="46" width="18" height="18" rx="5" fill="url(#s1)"/><rect x="14" y="52" width="14" height="14" rx="4" fill="url(#s1)" opacity=".75"/><rect x="50" y="62" width="10" height="10" rx="3" fill="url(#s1)" opacity=".7"/></svg></div>
-          <h3>Scattered</h3>
-          <p>Important changes show up in many places and in many forms, rarely together and rarely at the right time.</p>
-        </div>
-        <div class="step">
-          <div class="ic"><svg viewBox="0 0 96 80" aria-hidden="true"><defs><linearGradient id="s2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ACDE2"/><stop offset="1" stop-color="#1273B5"/></linearGradient></defs><path d="M16 20 C34 34 36 42 42 42 C56 42 62 20 66 14 M42 42 C58 50 66 54 80 55 M42 42 C34 56 26 58 21 59" fill="none" stroke="#2BB5D0" stroke-width="2.4"/><rect x="6" y="10" width="20" height="20" rx="6" fill="url(#s2)"/><rect x="59" y="6" width="14" height="14" rx="4" fill="url(#s2)"/><rect x="35" y="35" width="14" height="14" rx="4" fill="url(#s2)"/><rect x="71" y="46" width="18" height="18" rx="5" fill="url(#s2)"/><rect x="13" y="52" width="14" height="14" rx="4" fill="url(#s2)"/></svg></div>
-          <h3>Connected</h3>
-          <p>Provenexa brings the pieces together, checks them, and shows how they fit.</p>
-        </div>
-        <div class="step">
-          <div class="ic"><svg viewBox="0 0 96 80" aria-hidden="true"><defs><linearGradient id="s3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2BC4DA"/><stop offset="1" stop-color="#0B4F8F"/></linearGradient></defs><path d="M10 16 C28 22 34 36 52 40 M12 62 C30 58 36 46 52 42 M84 12 C72 24 66 34 58 40" fill="none" stroke="#2BB5D0" stroke-width="2.4"/><rect x="4" y="8" width="12" height="12" rx="4" fill="#8ED8E7"/><rect x="6" y="56" width="12" height="12" rx="4" fill="#8ED8E7"/><rect x="80" y="6" width="12" height="12" rx="4" fill="#8ED8E7"/><rect x="42" y="24" width="36" height="36" rx="10" fill="url(#s3)"/><path d="M52 42 l7 7 l12 -14" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <h3>Your next move</h3>
-          <p>Your team sees who to call this week, why now, and who might be the right person to speak to.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="apps" id="get">
-    <div class="wrap">
-      <span class="eyebrow">What your team gets</span>
-      <h2>Next Moves, ready to act on</h2>
-      <p class="sub">Not a database to dig through. A short list of companies that are moving, in your trade and your states, with what to do about each.</p>
-      <div class="tiles">
-        <div class="tile"><b>A weekly Next Moves page</b><span>Your trade, your states. Each company on one line: what it is doing, what it will need, and what to check before calling.</span></div>
-        <div class="tile"><b>A card when something moves</b><span>An approval, an order, a new site, a start of production. The card shows the steps with dates, so your team knows when to call.</span></div>
-        <div class="tile"><b>Who to speak to</b><span>The role to approach and, where we can find it, the person who may be right for that move, from their public profile.</span></div>
-        <div class="tile"><b>People moves</b><span>A new HR head, plant head or sales head at a company you follow. New people bring new decisions about partners.</span></div>
-      </div>
-    </div>
-  </section>
 
   <section class="story" id="moves">
     <div class="wrap">
       <span class="eyebrow">Moves we follow</span>
       <h2>Each move is a selling moment</h2>
-      <p class="sub">What each step means for someone who sells to companies. * our estimate</p>
-      <div class="tiles five">
-        <div class="tile"><b>Sets up in India</b><span>A foreign company opens its India arm. The first team and the first vendors come months later.*</span></div>
-        <div class="tile"><b>Land taken</b><span>A plant has a site. Building, contractors and the plant team come next.</span></div>
-        <div class="tile"><b>Approval applied for</b><span>A new or bigger unit is on its way. An application is not an approval, and an approval is not a plant.</span></div>
-        <div class="tile"><b>Hiring quietly</b><span>First roles appear before any news. The first hiring partners are picked now.</span></div>
-        <div class="tile"><b>Being built</b><span>Construction is under way. Most shop-floor hiring comes later, through local vendors.</span></div>
-        <div class="tile"><b>Opened and growing</b><span>Everyone knows now. Late for first contracts, but expansions and backfills still come.</span></div>
+      <p class="sub">We track six stages from first setup to opening, so your team knows when to call.</p>
+      <div class="tags">
+        <span>Sets up in India</span>
+        <span>Land taken</span>
+        <span>Approval applied for</span>
+        <span>Hiring quietly</span>
+        <span>Being built</span>
+        <span>Opened and growing</span>
       </div>
+      <p style="margin:18px 0 0"><a href="/use-cases/" style="font-weight:700">See the use cases →</a></p>
     </div>
   </section>
 
@@ -408,14 +380,6 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
         <div class="fstep"><span class="k">2 · Provenexa</span><b>Why now, and who to approach</b><span>Our view of what they will need, the role to call and, on paid plans, the likely person's public profile.</span></div>
         <div class="fstep"><span class="k">3 · Your contact tool</span><b>The email and phone number</b><span>Open the profile link in the contact tool you already use. We never sell contact details.</span></div>
       </div>
-      <table class="vs">
-        <tr><th></th><th>Contact tools</th><th class="us">Provenexa</th></tr>
-        <tr><td>What you get</td><td>Names, emails, phone numbers</td><td class="us">Which companies are moving, and why now</td></tr>
-        <tr><td>When to call</td><td>Any day, for anyone</td><td class="us">The week it matters, before the news</td></tr>
-        <tr><td>What to say</td><td>Not their job</td><td class="us">What the company will need next</td></tr>
-        <tr><td>Contact details</td><td>Yes</td><td class="us">No. Use your own tool for that.</td></tr>
-      </table>
-      <p class="punch">Phone numbers are easy to get. A reason to call is not.</p>
     </div>
   </section>
 
@@ -424,31 +388,20 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
       <span class="eyebrow">Who it's for</span>
       <h2>One engine, many trades</h2>
       <p class="sub">The same engine, set up for what each kind of firm sells.</p>
-      <div class="tiles five">
-        <div class="tile"><b>Staffing, RPO and apprenticeships</b><span>New plants filling shifts, branch and store roll-outs, new global centres hiring, apprentice seats at new sites.</span></div>
-        <div class="tile"><b>Facility services</b><span>New offices, data centres, warehouses and campuses that need security, housekeeping and upkeep from day one.</span></div>
-        <div class="tile"><b>Contractors and suppliers</b><span>Projects from first sign to award, sorted by trade, with the winners and who gets work next.</span></div>
-        <div class="tile"><b>Ports, logistics and warehousing</b><span>Plants and exporters starting near the ports, project cargo ahead, new parks and changes at the terminals.</span></div>
-        <div class="tile"><b>Energy, operations and maintenance</b><span>Farms and plants changing owner, just commissioned or about to be built, when the owner chooses a partner.</span></div>
+      <div class="tags">
+        <span>Staffing, RPO and apprenticeships</span>
+        <span>Facility services</span>
+        <span>Contractors and suppliers</span>
+        <span>Ports, logistics and warehousing</span>
+        <span>Energy, operations and maintenance</span>
       </div>
+      <p style="margin:18px 0 0"><a href="/use-cases/" style="font-weight:700">See the use cases →</a></p>
     </div>
   </section>
 
-  <section class="apps" id="jobs">
+  <section class="apps compact" id="jobs">
     <div class="wrap">
-      <span class="eyebrow">Jobs and skills</span>
-      <h2>Where the jobs are coming, and where the trained people are</h2>
-      <p class="sub">Every new plant, office or global centre is also a set of new jobs. We show where those jobs are coming, months before the first job ad. Now we are adding the other side: where people are being trained for them, trade by trade. Put the two together and you can see the gap a city needs to close.</p>
-      <div class="tiles">
-        <div class="tile"><b>Demand: where the jobs are coming</b><span>New plants, offices and global centres, followed step by step until they start, with roughly when hiring begins and which trades they will need: fitters, electricians, machinists and more.</span></div>
-        <div class="tile"><b>Supply: where the trained people are (being added)</b><span>Which trades nearby training institutes teach, and how many places they have, set against the jobs coming up. So it is clear where a city has the people, and where it will need to train or bring them in.</span></div>
-      </div>
-      <div class="tiles five">
-        <div class="tile"><b>Job seekers</b><span>Where the new jobs are, before the rush: which new plants and global capability centres are hiring now or coming next, and in which city. We never charge job seekers. <a href="https://jobs.provenexa.com/" style="font-weight:700">Provenexa Jobs →</a></span></div>
-        <div class="tile"><b>ITIs, colleges and career services</b><span>Which employers are about to hire in your region and field, and the trades they need, so you can plan courses, batches and placement drives in time.</span></div>
-        <div class="tile"><b>Government and skill missions</b><span>New plants and offices with the trades and apprentice seats they will need, next to where people are trained, so skills departments can plan ahead of demand.</span></div>
-      </div>
-      <p style="margin-top:26px;font-weight:600">Employers and staffing firms: the same view shows where to find trained people for the work you win. <a href="https://ledger.provenexa.com/early-jobs/" style="font-weight:700">See the Early Jobs Map (Marathi and English) →</a></p>
+      <p style="margin:0">We are also mapping where the trained people are: ITI seats, colleges and skill programmes. <a href="/supply/" style="font-weight:700">Read more →</a></p>
     </div>
   </section>
 
@@ -480,10 +433,10 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
       <span class="eyebrow">How we work</span>
       <h2>The rules we keep</h2>
       <div class="rules">
-        <div class="rule"><span class="sq"></span><div><b>A date and a source on every step</b><span>Every move shows when it happened and the kind of source behind it, such as a company filing or a news report. Ask us, and we send you the original.</span></div></div>
-        <div class="rule"><span class="sq"></span><div><b>"Reported" or the company's own word</b><span>If only a news report says it, we mark it "reported". If the company said it, we say so.</span></div></div>
-        <div class="rule"><span class="sq"></span><div><b>"Not known yet" instead of a guess</b><span>Where we do not know something, we say so. We never fill a gap with a guess.</span></div></div>
-        <div class="rule"><span class="sq"></span><div><b>We check before we show</b><span>A wrong date or a mixed-up company costs you a call. So every step is checked before it reaches you.</span></div></div>
+        <div class="rule"><span class="sq"></span><div><b>A date and a source on every step</b></div></div>
+        <div class="rule"><span class="sq"></span><div><b>"Reported" or the company's own word</b></div></div>
+        <div class="rule"><span class="sq"></span><div><b>"Not known yet" instead of a guess</b></div></div>
+        <div class="rule"><span class="sq"></span><div><b>We check before we show</b></div></div>
       </div>
     </div>
   </section>
@@ -492,7 +445,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
     <div class="wrap">
       <span class="eyebrow">About the founder</span>
       <h2>Why I built Provenexa</h2>
-      <div class="appgrid">
+      <div class="appgrid single">
         <div class="appmain">
           <div class="founderhead">
             <img src="assets/founder-sumit-jaswal.jpg" alt="Sumit Jaswal, founder of Provenexa Research" width="132" height="165" loading="lazy">
@@ -501,16 +454,10 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
               <h3>Founder, Provenexa Research Pvt Ltd</h3>
             </div>
           </div>
-          <p>I spent over two decades in sales and business growth, across industries. Almost a decade of it was close to staffing and hiring.</p>
-          <p style="margin-top:14px">In all those years, one problem never went away. Sales teams heard about a new plant, office or big order too late. They heard on the same day as everyone else. By then the first calls had been made. The best accounts went to whoever got there first.</p>
-          <p style="margin-top:14px">The signs were always there, months earlier: a company registered, land bought, an approval, quiet hiring. But they were scattered across records and newspapers in many languages. Nobody had time to join them up.</p>
+          <p>I spent over two decades in sales and business growth, across industries. Almost a decade of it was close to staffing and hiring. One problem never went away: sales teams heard about a new plant, office or big order on the same day as everyone else, after the first calls had been made.</p>
+          <p style="margin-top:14px">The signs were always there, months earlier: a company registered, land bought, an approval, quiet hiring. They were scattered across records and newspapers in many languages, and nobody had time to join them up.</p>
           <p style="margin-top:14px"><b>Good salespeople are not short of phone numbers. They are short of a reason to call, at the right time.</b></p>
-        </div>
-        <div class="more">
-          <b>What Provenexa does about it</b>
-          <p>We follow those first quiet steps, every day, across India. We check each one against its source. Then we tell your sales team which accounts are moving, why now, and who to approach. So you call first.</p>
-          <p style="margin-top:10px"><a href="https://www.linkedin.com/in/sumitjaswal/" target="_blank" rel="noopener" style="font-weight:700">Connect on LinkedIn →</a></p>
-          <p style="margin-top:6px"><a href="mailto:research@provenexa.com?subject=Hello%20Sumit" style="font-weight:700">Write to me →</a></p>
+          <div style="margin-top:18px;display:flex;gap:20px;flex-wrap:wrap;font-weight:700"><a href="https://www.linkedin.com/in/sumitjaswal/" target="_blank" rel="noopener">Connect on LinkedIn →</a><a href="mailto:research@provenexa.com?subject=Hello%20Sumit">Write to me →</a></div>
         </div>
       </div>
     </div>
