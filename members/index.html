@@ -280,6 +280,8 @@ details.fullb summary{cursor:pointer;font-weight:700;color:var(--acc)}
 .invite .ghost{margin-left:8px;font-size:12.5px;padding:3px 9px}
 .upg .ghost{margin:4px 8px 0 0;font-size:12.5px;padding:3px 9px}
 .upg a.pay{font-weight:700;color:var(--acc);border-bottom:1px solid var(--acc);text-decoration:none}
+.upg .upg-note{display:block;margin-top:6px;font-size:12.5px;color:var(--muted)}   /* 11 Dec 2026: how paying works, in one line */
+.upg .upg-note a{color:var(--muted)}
 /* 12 Nov 2026 DRAFT (Sumit: "Yes, build draft"): words instead of coloured letters, the Showing line, Follow, panel foot */
 .tg{display:inline-block;font:800 10px var(--mono);letter-spacing:.08em;padding:2px 5px;margin:3px 5px 3px 0;border:1px solid var(--ink);color:var(--ink);vertical-align:middle;white-space:nowrap}
 .tg.new{border-color:var(--acc);color:var(--acc)}
@@ -505,8 +507,9 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
     <p class="lede" id="lede"></p>
     <p class="free hide" id="free">On the Free plan, each move shows a week after it happens. Paid plans show it the same day.</p>
     <div class="free upg hide" id="upg"><b>Get every move the same day.</b> Pick a plan:
-      <span id="upg-plans"><button class="ghost" type="button" data-upg="individual">Individual · Rs 999 a month</button><button class="ghost" type="button" data-upg="plus">Plus · Rs 1,999 a month</button><button class="ghost" type="button" data-upg="team">Team · Rs 4,999 a month</button></span>
-      <span id="upg-msg"></span></div>
+      <span id="upg-plans"><button class="ghost" type="button" data-upg="individual">Individual · Rs 999 a month + GST</button><button class="ghost" type="button" data-upg="plus">Plus · Rs 1,999 a month + GST</button><button class="ghost" type="button" data-upg="team">Team · Rs 4,999 a month + GST</button></span>
+      <span id="upg-msg"></span>
+      <span class="upg-note">You pay on Razorpay's own page, by UPI AutoPay, card or bank mandate. It renews every month. Stop any time and keep it to the end of the month you paid for. <a href="/pricing/?ref=members" target="_blank" rel="noopener">What each plan gives</a></span></div>
     <div class="strip" id="strip"></div>
     <section class="sec hide" id="sec-yours">
       <div class="sh"><h2>Your accounts</h2><span class="n" id="yours-n"></span></div>
@@ -1835,7 +1838,7 @@ function render() {
   $("more").classList.toggle("hide", sorted.length <= shownN);
   $("more").textContent = `Show ${Math.min(sorted.length - shownN, noFilter && !view.expanded ? 25 : 30)} more`;
   $("free").classList.toggle("hide", member.plan !== "free");
-  $("upg").classList.toggle("hide", !PAY_OPEN || ["individual", "plus", "team", "staff"].includes(member.plan));
+  $("upg").classList.toggle("hide", !PAY_OPEN || (["individual", "plus", "team", "staff"].includes(member.plan) && !(Date.now() < upgUntil)));   // stays up while a payment is being watched, for the thank-you
   // 29 Oct (Sumit): gently invite, never require. 14 Nov: the invite lives in the My accounts box, only while the list is empty.
   $("mine-p").classList.toggle("hide", mine.length > 0); $("asknote").classList.toggle("hide", mine.length > 0);
   $("mine-p").innerHTML = mine.length ? ""
@@ -1949,42 +1952,69 @@ function noteSource() {
   try { f = JSON.parse(localStorage.getItem("pvx-first-ref") || "{}") || {}; } catch (e) {}
   sb.rpc("note_signup_source", {p_ref: f.ref || null, p_campaign: f.c || null, p_from: f.from || null, p_landed: f.d || null}).then(() => {}, () => {});
 }
-// ---------------------------------------------------------------- upgrade (10 Nov 2026, DRAFT)
-// A member picks a plan -> one row in plan_requests (their own, SQL 018) -> we prepare their pay link in about a minute
-// -> "Pay now" opens the payment gateway's own page -> the plan switches on a minute or two after they pay.
-// 12 Nov 2026: fully OFF in the published page until the payment build starts (Sumit's go). The test switch was:
-//   const PAY_OPEN = new URLSearchParams(location.search).get("pay") === "1";   and on launch morning: const PAY_OPEN = true
-const PAY_OPEN = false;
-const PLAN_PRICES = {individual: "Individual (Rs 999 a month)", plus: "Plus (Rs 1,999 a month)", team: "Team (Rs 4,999 a month)"};
+// ---------------------------------------------------------------- upgrade (11 Dec 2026: Razorpay through Supabase)
+// A member picks a plan -> the make-pay-link function (at Supabase, it checks the sign-in) makes their Razorpay
+// subscription and answers with Razorpay's own pay page at once -> that page opens in a new tab -> when Razorpay says the
+// payment is in, the razorpay-webhook function sets the plan, and this tab sees it within seconds.
+// Nothing about payments runs on our own machines (AGENTS.md). 10 Nov draft (Pi, a minute's wait): replaced.
+// TEST: shown only with ?pay=1 in the address. On go-live day: const PAY_OPEN = true.
+const PAY_OPEN = new URLSearchParams(location.search).get("pay") === "1";
+const PLAN_PRICES = {individual: "Individual (Rs 999 a month + GST = Rs 1,178.82)", plus: "Plus (Rs 1,999 a month + GST = Rs 2,358.82)", team: "Team (Rs 4,999 a month + GST = Rs 5,898.82)"};
+const RZP_URL = /^https:\/\/(rzp\.io|api\.razorpay\.com|pages\.razorpay\.com)\//;
 let upgTimer = null, upgStarted = false;
+var upgUntil = 0;   // var: the list drawing above reads it, even before this line has run
 function upgButtons(on) { document.querySelectorAll("[data-upg]").forEach(b => b.disabled = !on); }
+function upgLink(url, plan) {
+  return ` Your ${esc(PLAN_PRICES[plan] || plan)} payment page is open in a new tab. Not there? <a class="pay" href="${esc(url)}" target="_blank" rel="noopener">Open it here</a>. Your plan switches on as soon as you pay.`;
+}
+// after the pay page opens, watch the member's own last request until Razorpay's word arrives (up to 20 minutes)
 async function upgCheck() {
   clearTimeout(upgTimer);
   if (!PAY_OPEN) return;
   const {data, error} = await sb.from("plan_requests").select("id, plan, status, pay_url, asked_at").order("asked_at", {ascending: false}).limit(1);
   const r = !error && data && data[0];
   const msg = $("upg-msg");
-  if (!r) { msg.textContent = ""; upgButtons(true); return; }
+  if (!msg) return;   // the box already says thank you
+  if (!r) { upgButtons(true); return; }
   const fresh = Date.now() - new Date(r.asked_at).getTime() < 7 * 864e5;
-  const safe = /^https:\/\/(rzp\.io|api\.razorpay\.com)\//.test(r.pay_url || "");
-  if (r.status === "asked") {
-    upgButtons(false); msg.textContent = " Preparing your pay link. This takes about a minute."; upgTimer = setTimeout(upgCheck, 5000);
-  } else if (r.status === "link_ready" && fresh && safe) {
+  const watching = Date.now() < upgUntil;
+  if (r.status === "paid") {
     upgButtons(true);
-    msg.innerHTML = ` Your link for ${esc(PLAN_PRICES[r.plan] || r.plan)} is ready: <a class="pay" href="${esc(r.pay_url)}" target="_blank" rel="noopener">Pay now</a>. Your plan switches on a minute or two after you pay.`;
-    upgTimer = setTimeout(upgCheck, 8000);
-  } else if (r.status === "paid") {
-    upgButtons(true); msg.textContent = "";
-    if (!["individual", "plus", "team"].includes(member.plan)) { msg.textContent = " Payment received. Switching your plan on..."; upgTimer = setTimeout(() => loadAll().then(upgCheck), 8000); }
-  } else if (r.status === "failed" && fresh) {
-    upgButtons(true); msg.textContent = " We could not prepare the pay link. Please write to research@provenexa.com.";
-  } else { upgButtons(true); msg.textContent = r.status === "expired" && fresh ? " That pay link has expired. Pick a plan again." : ""; }
+    if (!watching) { msg.textContent = ""; return; }   // an old payment (e.g. a plan that has since ended): nothing to wait for
+    if (!["individual", "plus", "team"].includes(member.plan)) { msg.textContent = " Payment received. Switching your plan on..."; upgTimer = setTimeout(() => loadAll().then(upgCheck), 3000); }
+    else { upgUntil = 0; $("upg").innerHTML = `<b>Thank you.</b> You are on the ${esc(PLAN_NAMES[member.plan] || member.plan)}: every move the same day.`; }
+    return;
+  }
+  if (r.status === "link_ready" && fresh && RZP_URL.test(r.pay_url || "")) {
+    upgButtons(true);
+    if (watching) { msg.innerHTML = upgLink(r.pay_url, r.plan); upgTimer = setTimeout(upgCheck, 4000); }
+    else msg.innerHTML = ` You started ${esc(PLAN_PRICES[r.plan] || r.plan)}: <a class="pay" href="${esc(r.pay_url)}" target="_blank" rel="noopener">Pay now</a>, or pick another plan.`;
+    return;
+  }
+  upgButtons(true);
+  msg.textContent = r.status === "expired" && fresh ? " That payment page has expired. Pick a plan again." : "";
 }
 async function upgAsk(plan) {
-  upgButtons(false); $("upg-msg").textContent = " One moment...";
-  const {error} = await sb.from("plan_requests").insert({plan});
-  if (error) { upgButtons(true); $("upg-msg").textContent = " " + error.message; return; }
-  upgCheck();
+  // open the new tab now, while the click still counts (a tab opened after waiting is blocked by most browsers)
+  const w = window.open("", "_blank");
+  if (w) { try { w.document.title = "Opening Razorpay..."; w.document.body.style.font = "16px system-ui,sans-serif"; w.document.body.textContent = "Opening Razorpay's payment page..."; } catch (e) {} }
+  upgButtons(false); $("upg-msg").textContent = " Opening Razorpay's payment page...";
+  let url = "", err = "";
+  try {
+    const {data, error} = await sb.functions.invoke("make-pay-link", {body: {plan}});
+    if (error) {
+      try { err = (await error.context.json()).error || ""; } catch (e) {}
+      err = err || "We could not open the payment page. Please try again, or write to research@provenexa.com.";
+    } else if (data && RZP_URL.test(data.url || "")) url = data.url;
+    else err = "We could not open the payment page. Please try again, or write to research@provenexa.com.";
+  } catch (e) { err = "No connection. Please try again."; }
+  upgButtons(true);
+  if (!url) { if (w) w.close(); $("upg-msg").textContent = " " + err; return; }
+  track("upgrade_link", null, {plan});
+  if (w) w.location.href = url;
+  $("upg-msg").innerHTML = upgLink(url, plan);
+  upgUntil = Date.now() + 20 * 60e3;
+  upgTimer = setTimeout(upgCheck, 4000);
 }
 document.addEventListener("click", e => { const u = e.target.closest("[data-upg]"); if (u && !u.disabled) upgAsk(u.dataset.upg); });
 
