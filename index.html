@@ -194,6 +194,22 @@ footer a{color:var(--acc)}
 .menu .mpanel a{padding:13px 16px;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none;font-size:15px}
 .menu .mpanel a:last-child{border-bottom:0}
 .rec{border:1px solid var(--line);background:var(--card)}
+/* 11 Dec 2026 (Sumit: "If 15 minutes is good, then we should lead with it on our website also"): the chai leads the hero */
+h1.chaih .g{font-size:clamp(44px,5.4vw,72px)}
+.chai{border:1px solid var(--line);background:var(--card)}
+.chai .ic{display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:30px 24px 26px;border-bottom:1px solid var(--line)}
+.chai .ic img{display:block;width:186px;height:auto}
+/* 11 Dec (Sumit: "Dim it"): on a dark page the cream shape behind the glass is softened; the glass and chai stay warm */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chai .ic img{filter:brightness(.8) saturate(1.1)}}
+:root[data-theme=dark] .chai .ic img{filter:brightness(.8) saturate(1.1)}
+.chai .ic small{font:800 12px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-bottom:6px}
+.chai ol{list-style:none;margin:0;padding:2px 18px}
+.chai li{display:grid;grid-template-columns:136px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+.chai li:last-child{border-bottom:0}
+.chai li b{color:var(--acc);font-weight:800;font-size:15px}
+.chai li span{color:var(--ink);font-size:15.5px;line-height:1.4}
+@media (max-width:900px){.chai .ic{padding:24px 20px 20px}.chai .ic img{width:150px}}
+@media (max-width:520px){.chai li{grid-template-columns:1fr;gap:2px}}
 .rec .rh{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
 .rec .rh span{color:var(--muted);letter-spacing:0;text-transform:none;font-weight:600;font-size:13px}
 .rec .co{padding:16px 16px 10px}.rec .co b{display:block;font-size:24px;line-height:1.15;color:var(--ink);font-weight:800}.rec .co span{font-size:14px;color:var(--muted)}
@@ -286,9 +302,9 @@ section.compact{padding:32px 0}
   <div class="herogrid">
     <div class="copy">
       <span class="kicker">Next Moves</span>
-      <h1 class="pitch"><span class="g">Pitch first.</span>Timing is everything in sales.<br>Catch company growth early.</h1>
+      <h1 class="pitch chaih"><span class="g">One cutting chai.</span>One reason to call.</h1>
+      <p class="lead">About 15 minutes a day (our estimate): see what moved, know why it matters now, make the first call.</p>
       <p class="for">For staffing, facility and B2B sales teams in India.</p>
-      <p class="lead">New plants, branch roll-outs, global centres, big orders and people changes. We follow what India's companies are about to do. We tell your sales team who to call, why now and what to say, often months before the news.</p>
       <div class="btns"><a class="cta acc" href="members/">Sign up free</a><a class="cta ghost" href="#inside">See inside</a></div>
       <p class="fine">Free plan. No card, no password. Your email and a code.</p>
       <div class="stats">
@@ -298,17 +314,13 @@ section.compact{padding:32px 0}
       </div>
       <p class="asof" id="pm-asof">Updated 11 Dec 2026.</p>
     </div>
-    <div class="rec" aria-label="One real move from our record, step by step">
-      <div class="rh">From our record<span>one real move, step by step</span></div>
-      <div class="co"><b>Walgreens</b><span>New India centre · Chennai</span></div>
+    <div class="chai" aria-label="What the 15 minutes look like">
+      <div class="ic"><img src="/assets/chai_hero.webp" srcset="/assets/chai_hero.webp 1x, /assets/chai_hero_2x.webp 2x" width="186" height="193" alt="A glass of cutting chai"><small>About<br>15 min</small></div>
       <ol>
-        <li><b>May 2026</b><span>Sets up its India company</span></li>
-        <li class="you"><b>4 months</b><span>The window to call, before any news</span></li>
-        <li><b>Sep 2026</b><span>Centre announced with the state government: 250+ jobs in year one</span></li>
-        <li><b>Oct 2026</b><span>Opens its Chennai centre (reported)</span></li>
-        <li class="next"><b>Next</b><span>First hires and vendors picked*</span></li>
+        <li><b>In about 5 min</b><span>See what moved: new plants, offices and centres, newest first.</span></li>
+        <li><b>In about 10 min</b><span>Pick the one that matters, and why now.</span></li>
+        <li><b>In about 15 min</b><span>Dial with something to say.</span></li>
       </ol>
-      <div class="rf"><span>Based on official sources.</span><span>* our estimate</span></div>
     </div>
   </div>
 </div></div>

@@ -265,6 +265,16 @@ button.tile{font:inherit;font-weight:400;text-align:left;cursor:pointer;color:in
 .qb-basis{display:block;color:var(--muted);font-size:12.5px}
 .qfree{background:var(--card);border:1px dashed var(--muted);padding:12px 14px;font-size:15.5px;max-width:38em}
 details.fullb summary{cursor:pointer;font-weight:700;color:var(--acc)}
+/* 11 Dec 2026: CALL BRIEF v1 (promised on the pricing page; why now, a line to say, one thing to ask) */
+.cb{border:2px solid var(--line)}
+.cb h6{font:800 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px}
+.cb .cb-card h6:first-child{margin-top:4px}
+.cb .cb-say{background:var(--acc-soft);padding:10px 12px;font-size:15px;line-height:1.5}
+.cb .cbfill{color:var(--acc);font-weight:700}
+.cb .qask{font-size:15px;line-height:1.45}
+.cb .askb{margin-top:6px}
+.cb-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cb-btns .ghost{color:var(--ink);border-color:var(--line);text-decoration:none;font-size:13px;padding:6px 12px;cursor:pointer}
 .cfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;border-top:1px solid var(--line);margin-top:10px;padding-top:12px;font-size:13px;color:var(--muted)}
 .cfoot a{color:var(--acc);font-weight:700}
 .invite .ghost{margin-left:8px;font-size:12.5px;padding:3px 9px}
@@ -351,7 +361,7 @@ body:has(#s-email:not(.hide)) footer,body:has(#s-code:not(.hide)) footer{text-al
   .cpage{padding:12px 14px 24px}
   .ccols{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:18px}
   .cmain,.cside{display:contents}
-  .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}
+  .o0{order:0}.o1{order:1}.o2,.o2b,.o2c{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}
   .csec,.cbox{margin-bottom:20px}
   .cmain p{font-size:16px}
   .cmeta{display:block}.cmeta .sep{display:none}.cmeta span{display:block;margin-top:3px}
@@ -1321,6 +1331,109 @@ async function askBrief(btn) {
   try { localStorage.setItem("nm-brief-asked", JSON.stringify([...briefAsks(), {c: company.toLowerCase(), t: Date.now()}].slice(-50))); } catch (e) {}
   render();
 }
+// ---------------------------------------------------------------- CALL BRIEF v1 (11 Dec 2026)
+// The pricing page promised it for 15 Dec (Sumit 16 Nov: "Yes, those dates"); live on 11 Dec ("that was the promise.. we need
+// to keep it"). v1 as agreed 16 Nov: it reuses the written brief and adds one line to say. NO new facts and NO new writing:
+// every line is lifted from text already checked for this company, plus fixed words.
+//  - Why now: the full account brief's own "why now" line, or else the quick brief's checked "Our view" for the latest move.
+//  - Say this: one fixed line per stage (CB_SAY, below); [what your firm offers] is for the member to fill in.
+//  - One thing to ask: the full brief's first "check before you call" line, or else the page's own "Ask on the call".
+// Paid plans, on the accounts they follow (same as the quick brief). Where no checked text exists, the box offers
+// "Ask us for a brief". Each "Prepare my call" adds one 'call_prep' row to the activity log: a count of calls PREPARED,
+// never a call held. Next step (not built): one "what it means for you" line by line of business, for non-staffing members.
+const CB_ON = true;
+const CB_OPEN = new Set(), CB_TEXT = new Map();
+// "Say this": one fixed line per stage. It only says to the company what the page's own "At this stage" line says (no
+// headline is read out: on 11 Dec, headlines made a poor or wrong opener for about a third of 183 companies tested:
+// raw permit text, another company's news, old dates, a product-safety notice). The fact itself is in "Why now".
+const CB_SAY = {
+  gcc: {registered: "I saw that your India company has just been set up.",
+        quiet: "I saw that you are hiring in India.",
+        announced: "I saw the news that your India centre is coming.",
+        opened: "I saw that your India centre is now open.",
+        growing: "I saw that your India centre is growing."},
+  plant: {clearance: "I saw that you have applied for approval for a plant or an expansion.",
+          planned: "I saw that you are planning a new plant or an expansion.",
+          building: "I saw that your new plant is being built.",
+          started: "I saw that your new plant has started production."},
+  supplier: {orders: "I saw that you have won new orders.",
+             capacity: "I saw that you are adding capacity."}};
+const CB_FILL = "[what your firm offers]";
+// "One thing to ask" from a full brief: of its "check before you call" lines, the one that shares most words with its
+// "why now" line (ties: the writer's own order). A line that names a person is skipped (Individual plans show roles only).
+const CB_STOP = new Set("which whether there their that this with from before after about have been will into more most ask confirm view".split(" "));
+const cbWords = t => new Set((String(t).toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !CB_STOP.has(w)));
+function cbPickAsk(fullB, why) {
+  const names = (fullB.pp || []).map(x => String(x.n || "").toLowerCase()).filter(Boolean);
+  const person = x => names.some(n => x.toLowerCase().includes(n)) || /\b[A-Z][a-z]+ [A-Z][a-z]+ (works|worked|joined|joins|heads|took|takes|as (chief|head))\b/.test(x);
+  const ck = (fullB.ck || []).filter(x => x && !person(x)), ww = cbWords(why);
+  let best = "", bs = -1;
+  for (const x of ck) { const sc = [...cbWords(x)].filter(w => ww.has(w)).length; if (sc > bs) { best = x; bs = sc; } }
+  return best;
+}
+function callBrief(c, r, ms) {
+  const last = ms[0]; if (!last) return null;
+  const fullB = r && r.s ? r : null, cur = !!(fullB && fullB.wd && fullB.wd >= last.day);
+  const qv = r && r.qb && r.qb.view && r.qb.day === last.day ? r.qb.view : "";
+  const fbWhy = fullB ? ((fullB.mv || [])[1] || fullB.h || "") : "";
+  const fbAsk = fullB ? cbPickAsk(fullB, fbWhy) : "";
+  let why, ask, from = null;
+  if (cur && fbWhy) { why = fbWhy; ask = fbAsk || qbAsk(c); from = fullB; }        // a full brief that covers the latest move
+  else if (qv) { why = qv; ask = qbAsk(c); }                                        // the checked view for the latest move
+  else if (fullB && fbWhy) { why = fbWhy; ask = fbAsk || qbAsk(c); from = fullB; }  // an older full brief: say how old
+  else return null;
+  if (!ask) return null;
+  const line = (CB_SAY[c.category] || {})[c.stage];
+  if (!line) return null;
+  const say = `${line} We ${CB_FILL}. May I ask you one thing?`;
+  const age = from ? qbWritten(from) + (() => { const n = ms.filter(m => m.day > from.wd).length;
+    return n ? ` ${n} newer move${n === 1 ? "" : "s"} since: see Dated moves.` : ""; })()
+    : `Latest move ${fmt(last.day, true)}, ${agoWords(last.day)}.`;
+  return {why, say, ask, age};
+}
+function callBox(c, r, ms) {
+  if (!CB_ON || !member || member.plan === "free" || !c.yours) return "";
+  const k = c.name.toLowerCase(), cb = callBrief(c, r, ms);
+  if (!cb) {
+    const asked = briefAsks().some(a => a.c === k);
+    return `<div class="cbox cb o0"><h5>Call brief</h5><p>No call brief for this company yet. We build it from a written brief, and there is none for its latest move.</p>${asked
+      ? `<p class="small"><b>Asked ✓</b> We write it within one working day. The call brief shows here once it is ready.</p>`
+      : `<div class="askrow"><button class="askb" type="button" data-cbask="${esc(c.name)}">Ask us for a brief</button><span>We write it within one working day.</span></div>`}</div>`;
+  }
+  CB_TEXT.set(k, `Call brief: ${c.name}\n\nWhy now: ${cb.why}\n\nSay this: "${cb.say}"\n\nOne thing to ask: ${cb.ask}\n\nNext Moves by Provenexa`);
+  const open = CB_OPEN.has(k);
+  const sayHtml = esc(cb.say).replace(CB_FILL, `<span class="cbfill">${CB_FILL}</span>`);
+  return `<div class="cbox cb o0"><h5>Call brief</h5>
+    <div class="cb-shut${open ? " hide" : ""}"><p>Before you dial: why now, a line to say, and one thing to ask.</p><button class="askb" type="button" data-cbopen="${esc(c.name)}">Prepare my call</button></div>
+    <div class="cb-card${open ? "" : " hide"}">
+      <h6>Why now</h6><p>${esc(cb.why)}</p>
+      <h6>Say this</h6><p class="cb-say">“${sayHtml}”</p>
+      <h6>One thing to ask</h6><p class="qask">${esc(cb.ask)}</p>
+      <p class="small">${esc(cb.age)} Put your own words in the [brackets].</p>
+      <div class="cb-btns"><button class="ghost" type="button" data-cbcopy="${esc(c.name)}">Copy</button><a class="ghost" data-cbwa="${esc(c.name)}" href="https://wa.me/?text=${encodeURIComponent(CB_TEXT.get(k))}" target="_blank" rel="noopener">Send to my WhatsApp</a></div>
+    </div></div>`;
+}
+function cbOpen(btn) {
+  const n = btn.dataset.cbopen, box = btn.closest(".cb");
+  track("call_prep", n);   // counts calls prepared, never calls held
+  CB_OPEN.add(n.toLowerCase());
+  box.querySelector(".cb-shut").classList.add("hide"); box.querySelector(".cb-card").classList.remove("hide");
+}
+async function cbCopy(btn) {
+  const n = btn.dataset.cbcopy, t = CB_TEXT.get(n.toLowerCase()) || "";
+  track("call_prep_copy", n);
+  try { await navigator.clipboard.writeText(t); btn.textContent = "Copied ✓"; } catch (e) { btn.textContent = "Could not copy"; }
+  setTimeout(() => { btn.textContent = "Copy"; }, 2500);
+}
+async function cbAsk(btn) {
+  const company = btn.dataset.cbask;
+  track("call_brief_ask", company);
+  btn.disabled = true; btn.textContent = "Sending…";
+  const {error} = await sb.from("brief_requests").insert({company});
+  if (error) { btn.disabled = false; btn.textContent = "Ask us for a brief"; btn.nextElementSibling.textContent = "Could not send that just now. Please try again, or write to research@provenexa.com."; return; }
+  try { localStorage.setItem("nm-brief-asked", JSON.stringify([...briefAsks(), {c: company.toLowerCase(), t: Date.now()}].slice(-50))); } catch (e) {}
+  render();
+}
 function coPage(c) {
   const r = READS.get(c.name.toLowerCase());
   // 17 Nov 2026: the brief is built only from the company's own moves (the rows the loader kept in the tabs). For a company a
@@ -1395,6 +1508,7 @@ function coPage(c) {
         <div class="csec o5"><h5>Full account brief</h5>${full}</div>
       </div>
       <div class="cside">
+        ${callBox(c, r, ms)}
         <div class="cbox o4"><h5>Dated moves</h5>${steps}</div>
         ${who ? `<div class="cbox o3"><h5>Who can act</h5>${who}</div>` : ""}
         <div class="cbox o6"><h5>Likely person</h5>${person}</div>
@@ -1772,6 +1886,10 @@ document.addEventListener("click", e => {
   const ab = e.target.closest("[data-askbrief]"); if (ab) { if (!ab.disabled) askBrief(ab); return; }
   const qo = e.target.closest("[data-qbopen]"); if (qo) { if (!qo.disabled) qbOpen(qo); return; }
   const fop = e.target.closest("[data-freeopen]"); if (fop) { if (!fop.disabled) freeOpen(fop); return; }
+  const cbo = e.target.closest("[data-cbopen]"); if (cbo) { cbOpen(cbo); return; }          // 11 Dec: call brief
+  const cbc = e.target.closest("[data-cbcopy]"); if (cbc) { cbCopy(cbc); return; }
+  const cbw = e.target.closest("[data-cbwa]"); if (cbw) { track("call_prep_whatsapp", cbw.dataset.cbwa); return; }
+  const cba = e.target.closest("[data-cbask]"); if (cba) { if (!cba.disabled) cbAsk(cba); return; }
   const r = e.target.closest(".trow"); if (r) { const n = r.parentElement.dataset.name, pc = COS.find(x => x.name === n);
     if (pc && freeLocked(pc)) { view.peek = view.peek === n ? null : n; render(); return; }   // 30 Nov: Free plan, one latest move
     if (!view.open) { const w = window.open(coUrl(n), "_blank"); if (w) return; }   // 6 Dec: new tab; falls back if blocked
