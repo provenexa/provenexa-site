@@ -507,7 +507,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
     <p class="lede" id="lede"></p>
     <p class="free hide" id="free">On the Free plan, each move shows a week after it happens. Paid plans show it the same day.</p>
     <div class="free upg hide" id="upg"><b>Get every move the same day.</b> Pick a plan:
-      <span id="upg-plans"><button class="ghost" type="button" data-upg="individual">Individual · Rs 999 a month + GST</button><button class="ghost" type="button" data-upg="plus">Plus · Rs 1,999 a month + GST</button><button class="ghost" type="button" data-upg="team">Team · Rs 4,999 a month + GST</button></span>
+      <span id="upg-plans"><button class="ghost" type="button" data-upg="individual">Individual · Rs 999 a month + GST</button><button class="ghost" type="button" data-upg="plus">Plus · Rs 1,999 a month + GST</button><button class="ghost" type="button" data-upg="team">Team · Rs 5,999 a month + GST</button></span>
       <span id="upg-msg"></span>
       <span class="upg-note">You pay on Razorpay's own page, by UPI AutoPay, card or bank mandate. It renews every month. Stop any time and keep it to the end of the month you paid for. <a href="/pricing/?ref=members" target="_blank" rel="noopener">What each plan gives</a></span></div>
     <div class="strip" id="strip"></div>
@@ -1961,7 +1961,7 @@ function noteSource() {
 // Nothing about payments runs on our own machines (AGENTS.md). 10 Nov draft (Pi, a minute's wait): replaced.
 // TEST: shown only with ?pay=1 in the address. On go-live day: const PAY_OPEN = true.
 const PAY_OPEN = new URLSearchParams(location.search).get("pay") === "1";
-const PLAN_PRICES = {individual: "Individual (Rs 999 a month + GST = Rs 1,178.82)", plus: "Plus (Rs 1,999 a month + GST = Rs 2,358.82)", team: "Team (Rs 4,999 a month + GST = Rs 5,898.82)"};
+const PLAN_PRICES = {individual: "Individual (Rs 999 a month + GST = Rs 1,178.82)", plus: "Plus (Rs 1,999 a month + GST = Rs 2,358.82)", team: "Team (Rs 5,999 a month + GST = Rs 7,078.82)"};
 const RZP_URL = /^https:\/\/(rzp\.io|api\.razorpay\.com|pages\.razorpay\.com)\//;
 let upgTimer = null, upgStarted = false;
 var upgUntil = 0;   // var: the list drawing above reads it, even before this line has run
