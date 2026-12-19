@@ -274,9 +274,13 @@ section.compact{padding:32px 0}
 .appgrid.single{grid-template-columns:1fr}
 .appgrid.single .appmain{border-right:0;border-bottom:0}
 .appgrid.single .appmain p{max-width:64ch}
+/* 19 Dec 2026 (Sumit OK 18 Dec): New Year greeting band, shows itself 31 Dec 2026 to 3 Jan 2027 (IST) only */
+.nyband{background:var(--acc-soft);color:var(--ink);border-bottom:1px solid var(--line);font:500 14px/1.4 var(--sans);text-align:center;padding:8px 16px}
 </style>
 </head>
 <body>
+<div class="nyband" id="nyband" hidden data-expires="2027-01-04">Happy New Year from Provenexa. Here's to a year of right calls at the right time.</div>
+<script>(function(){const b=document.getElementById("nyband");if(!b)return;const d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});if((d>="2026-12-31"&&d<="2027-01-03")||location.hash==="#nyband")b.hidden=false;})();</script>
 
 <div class="topbar"><div class="wrap">
     <div class="top">
