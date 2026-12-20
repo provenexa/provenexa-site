@@ -691,6 +691,7 @@ document.addEventListener("input", e => {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const OLD_DAYS = 180;   // 20 Dec 2026: no move for this long = not 'moving' (still findable)
 // 4 Nov: show the year when it is not this year (a "3 Dec" from 2025 read like next month)
 const fmt = (d, y) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", (y || String(d).slice(0, 4) !== todayIST().slice(0, 4)) ? {day: "numeric", month: "short", year: "numeric"} : {day: "numeric", month: "short"});
 // 13 Nov 2026 (Sumit: briefs keep absolute dates; the age is worked out when the page is viewed): "Brief written 12 Nov 2026, 3 days ago"
@@ -904,7 +905,7 @@ async function loadAll() {
   READS = new Map();
   { const {data: rd} = await pReads; for (const r of rd || []) READS.set(r.company.toLowerCase(), r.read); }
   const mineSet = new Set(mine.map(a => a.company.toLowerCase()));
-  COS = [...by.values()].map(c => Object.assign(c, {yours: mineSet.has(c.name.toLowerCase())}));
+  COS = [...by.values()].map(c => Object.assign(c, {yours: mineSet.has(c.name.toLowerCase()), old: c.latest < daysAgo(OLD_DAYS)}));
   // 4 Nov (Sumit): NEW = caught after the last visit before today (so a second look the same day still shows today's moves).
   // loaded_at is the night we first caught the move; on the Free plan a move only appears a week after its date.
   const startToday = new Date(todayIST() + "T00:00:00+05:30");
@@ -995,6 +996,9 @@ $("state").addEventListener("change", async e => {
 });
 
 // ---------------------------------------------------------------- render
+// 20 Dec 2026 (Sumit: "Yes, all companies"): a company with no move for 180 days stays in our records and answers a search,
+// but it is not 'moving': it leaves the tab list, the counts and Worth a look. A followed company always shows.
+const oldHit = c => { const q = (view.q || "").trim().toLowerCase(); return q.length >= 2 && c.name.toLowerCase().includes(q); };
 function inView() {
   const cat = member.category, allIndia = ALL_INDIA.includes(member.plan);
   const st = allIndia ? view.allIndiaState : member.state;
@@ -1002,7 +1006,7 @@ function inView() {
   // there, or carries that state in its list (company-wide moves, SQL 029). Its latest move alone does not decide it.
   // 14 Dec 2026 (Sumit: "Yes, show both"): the list counts even when the move has its own state, so a Gurugram plant
   // (own state Delhi NCR, list Delhi NCR + Haryana) also shows under Haryana (SQL 038). A company is still one row per state.
-  return COS.filter(c => c.category === cat && (!st || c.state === st ||
+  return COS.filter(c => c.category === cat && (!c.old || c.yours || oldHit(c)) && (!st || c.state === st ||
     c.moves.some(m => m.category === cat && (m.state === st || (m.states || []).includes(st)))));
 }
 // 29 Oct (Sumit): fewer than 2 moves in the last 30 days = 'Watching' (we are watching, not missing it)
@@ -1587,7 +1591,7 @@ const rowHtml = (c, stageWords, inYours) => `
         <div class="co"><b>${esc(c.name)}</b>${(READS.get(c.name.toLowerCase()) || {}).s ? ' <span class="tg brf" title="Our full account brief is ready">BRIEF</span>' : ""}<small>${c.yours && !inYours ? "Your account · " : ""}${esc(c.city || "Site not stated")}</small></div>
         <div class="lm">${c.isNew ? '<span class="tg new" title="Moved since your last visit">NEW</span>' : ""}${esc(c.moves[0].headline)}</div>
         <div class="stc">${stageWords(c)}</div>
-        <div class="when">${fmt(c.latest)}</div>
+        <div class="when">${c.old ? "Last move " : ""}${fmt(c.latest)}</div>
         <div class="view">${view.peek === c.name ? "Close" : "View"}</div>
       </div>${view.peek === c.name && freeLocked(c) ? `<div class="peekw">${peekHtml(c)}</div>` : ""}
     </div>`;
