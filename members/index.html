@@ -282,6 +282,14 @@ details.fullb summary{cursor:pointer;font-weight:700;color:var(--acc)}
 .upg a.pay{font-weight:700;color:var(--acc);border-bottom:1px solid var(--acc);text-decoration:none}
 .upg .upg-note{display:block;margin-top:6px;font-size:12.5px;color:var(--muted)}   /* 11 Dec 2026: how paying works, in one line */
 .upg .upg-note a{color:var(--muted)}
+/* 22 Dec 2026: who the GST invoice is for (name and state; a firm adds its GST number and address) */
+.ubill{max-width:420px;margin:10px 0 6px}
+.ubill label{font-size:13px;margin:10px 0 4px}
+.ubill .ub-gst{display:flex;align-items:center;gap:8px;font-weight:600}
+.ubill .ub-gst input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--acc)}
+.ubill .ub-b{display:flex;gap:8px;margin-top:12px}
+.upg .ubill .ghost{margin:0;font-size:14px;padding:9px 14px}
+.upg .ubill .ub-go{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:700}
 /* 12 Nov 2026 DRAFT (Sumit: "Yes, build draft"): words instead of coloured letters, the Showing line, Follow, panel foot */
 .tg{display:inline-block;font:800 10px var(--mono);letter-spacing:.08em;padding:2px 5px;margin:3px 5px 3px 0;border:1px solid var(--ink);color:var(--ink);vertical-align:middle;white-space:nowrap}
 .tg.new{border-color:var(--acc);color:var(--acc)}
@@ -508,7 +516,14 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
     <p class="free hide" id="free">On the Free plan, each move shows a week after it happens. Paid plans show it the same day.</p>
     <div class="free upg hide" id="upg"><b>Get every move the same day.</b> Pick a plan:
       <span id="upg-plans"><button class="ghost" type="button" data-upg="individual">Individual · Rs 999 a month + GST</button><button class="ghost" type="button" data-upg="plus">Plus · Rs 1,999 a month + GST</button><button class="ghost" type="button" data-upg="team">Team · Rs 5,999 a month + GST</button></span>
-      <span id="upg-msg"></span>
+      <form class="ubill hide" id="ubill" novalidate><b id="ub-plan"></b>
+        <label for="ub-name">Name on the invoice</label><input id="ub-name" maxlength="120" autocomplete="name">
+        <label for="ub-state">Your state</label><select id="ub-state" autocomplete="off"><option value="">Pick your state</option><option value="35">Andaman and Nicobar Islands</option><option value="37">Andhra Pradesh</option><option value="12">Arunachal Pradesh</option><option value="18">Assam</option><option value="10">Bihar</option><option value="04">Chandigarh</option><option value="22">Chhattisgarh</option><option value="26">Dadra and Nagar Haveli and Daman and Diu</option><option value="07">Delhi</option><option value="30">Goa</option><option value="24">Gujarat</option><option value="06">Haryana</option><option value="02">Himachal Pradesh</option><option value="01">Jammu and Kashmir</option><option value="20">Jharkhand</option><option value="29">Karnataka</option><option value="32">Kerala</option><option value="38">Ladakh</option><option value="31">Lakshadweep</option><option value="23">Madhya Pradesh</option><option value="27">Maharashtra</option><option value="14">Manipur</option><option value="17">Meghalaya</option><option value="15">Mizoram</option><option value="13">Nagaland</option><option value="21">Odisha</option><option value="34">Puducherry</option><option value="03">Punjab</option><option value="08">Rajasthan</option><option value="11">Sikkim</option><option value="33">Tamil Nadu</option><option value="36">Telangana</option><option value="16">Tripura</option><option value="09">Uttar Pradesh</option><option value="05">Uttarakhand</option><option value="19">West Bengal</option></select>
+        <label class="ub-gst" for="ub-has"><input type="checkbox" id="ub-has"> I have a GST number</label>
+        <div class="hide" id="ub-firm"><label for="ub-gstin">GST number</label><input id="ub-gstin" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <label for="ub-addr">Address, as on the GST certificate</label><input id="ub-addr" maxlength="300" autocomplete="street-address"></div>
+        <div class="ub-b"><button class="ghost ub-go" type="submit">Go to payment</button><button class="ghost" type="button" id="ub-back">Back</button></div></form>
+      <span id="upg-msg" role="status"></span>
       <span class="upg-note">You pay on Razorpay's own page, by UPI AutoPay, card or bank mandate. It renews every month. Stop any time and keep it to the end of the month you paid for. <a href="/pricing/?ref=members" target="_blank" rel="noopener">What each plan gives</a></span></div>
     <div class="strip" id="strip"></div>
     <section class="sec hide" id="sec-yours">
@@ -1974,7 +1989,7 @@ const PLAN_PRICES = {individual: "Individual (Rs 999 a month + GST = Rs 1,178.82
 const RZP_URL = /^https:\/\/(rzp\.io|api\.razorpay\.com|pages\.razorpay\.com)\//;
 let upgTimer = null, upgStarted = false;
 var upgUntil = 0;   // var: the list drawing above reads it, even before this line has run
-function upgButtons(on) { document.querySelectorAll("[data-upg]").forEach(b => b.disabled = !on); }
+function upgButtons(on) { document.querySelectorAll("[data-upg], .ub-go").forEach(b => b.disabled = !on); }
 function upgLink(url, plan) {
   return ` Your ${esc(PLAN_PRICES[plan] || plan)} payment page is open in a new tab. Not there? <a class="pay" href="${esc(url)}" target="_blank" rel="noopener">Open it here</a>. Your plan switches on as soon as you pay.`;
 }
@@ -2005,14 +2020,38 @@ async function upgCheck() {
   upgButtons(true);
   msg.textContent = r.status === "expired" && fresh ? " That payment page has expired. Pick a plan again." : "";
 }
-async function upgAsk(plan) {
+// 22 Dec 2026: a GST invoice must carry the buyer's state, so the member tells us who it is for before the payment page opens
+let ubPlan = "";
+function ubShow(plan) {
+  ubPlan = plan;
+  $("upg-plans").classList.toggle("hide", !!plan); $("ubill").classList.toggle("hide", !plan); $("upg-msg").textContent = "";
+  if (!plan) return;
+  $("ub-plan").textContent = PLAN_PRICES[plan] || plan;
+  if (!$("ub-name").value) $("ub-name").value = (member && member.full_name) || "";
+  $($("ub-name").value ? "ub-state" : "ub-name").focus();
+}
+function ubRead() {
+  const v = id => $(id).value.trim(), firm = $("ub-has").checked;
+  const bill = {name: v("ub-name"), state: v("ub-state"), gstin: firm ? v("ub-gstin").toUpperCase().replace(/\s/g, "") : "", address: firm ? v("ub-addr") : ""};
+  const bad = bill.name.length < 2 ? ["ub-name", "Please write the name for the invoice."]
+    : !bill.state ? ["ub-state", "Please pick your state."]
+    : firm && !/^\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]{3}$/.test(bill.gstin) ? ["ub-gstin", "A GST number has 15 letters and digits. Please check it."]
+    : firm && bill.gstin.slice(0, 2) !== bill.state ? ["ub-state", "The GST number is from another state. Please check the state."]
+    : firm && bill.address.length < 10 ? ["ub-addr", "Please write the firm's address, as on its GST certificate."] : null;
+  if (bad) { $("upg-msg").textContent = bad[1]; $(bad[0]).focus(); return null; }
+  return bill;
+}
+$("ub-has").onchange = () => $("ub-firm").classList.toggle("hide", !$("ub-has").checked);
+$("ub-back").onclick = () => ubShow("");
+$("ubill").onsubmit = e => { e.preventDefault(); if (e.submitter && e.submitter.disabled) return; const b = ubRead(); if (b) upgAsk(ubPlan, b); };
+async function upgAsk(plan, bill) {
   // open the new tab now, while the click still counts (a tab opened after waiting is blocked by most browsers)
   const w = window.open("", "_blank");
   if (w) { try { w.document.title = "Opening Razorpay..."; w.document.body.style.font = "16px system-ui,sans-serif"; w.document.body.textContent = "Opening Razorpay's payment page..."; } catch (e) {} }
   upgButtons(false); $("upg-msg").textContent = " Opening Razorpay's payment page...";
   let url = "", err = "";
   try {
-    const {data, error} = await sb.functions.invoke("make-pay-link", {body: {plan}});
+    const {data, error} = await sb.functions.invoke("make-pay-link", {body: {plan, bill}});
     if (error) {
       try { err = (await error.context.json()).error || ""; } catch (e) {}
       err = err || "We could not open the payment page. Please try again, or write to research@provenexa.com.";
@@ -2022,12 +2061,13 @@ async function upgAsk(plan) {
   upgButtons(true);
   if (!url) { if (w) w.close(); $("upg-msg").textContent = " " + err; return; }
   track("upgrade_link", null, {plan});
+  ubShow("");
   if (w) w.location.href = url;
   $("upg-msg").innerHTML = upgLink(url, plan);
   upgUntil = Date.now() + 20 * 60e3;
   upgTimer = setTimeout(upgCheck, 4000);
 }
-document.addEventListener("click", e => { const u = e.target.closest("[data-upg]"); if (u && !u.disabled) upgAsk(u.dataset.upg); });
+document.addEventListener("click", e => { const u = e.target.closest("[data-upg]"); if (u && !u.disabled) ubShow(u.dataset.upg); });
 
 let myEmail = "";   // 25 Nov: for the Razorpay brief page prefill
 let wasIn = false;   // 20 Nov: after sign-out nothing the member saw may stay on screen (shared computers): reload clean
