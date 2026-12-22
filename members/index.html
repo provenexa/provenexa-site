@@ -1983,8 +1983,8 @@ function noteSource() {
 // subscription and answers with Razorpay's own pay page at once -> that page opens in a new tab -> when Razorpay says the
 // payment is in, the razorpay-webhook function sets the plan, and this tab sees it within seconds.
 // Nothing about payments runs on our own machines (AGENTS.md). 10 Nov draft (Pi, a minute's wait): replaced.
-// TEST: shown only with ?pay=1 in the address. On go-live day: const PAY_OPEN = true.
-const PAY_OPEN = new URLSearchParams(location.search).get("pay") === "1";
+// OPEN to every free member since 22 Dec 2026 (Sumit: "Push it"). To hide the box again: const PAY_OPEN = false.
+const PAY_OPEN = true;
 const PLAN_PRICES = {individual: "Individual (Rs 999 a month + GST = Rs 1,178.82)", plus: "Plus (Rs 1,999 a month + GST = Rs 2,358.82)", team: "Team (Rs 5,999 a month + GST = Rs 7,078.82)"};
 const RZP_URL = /^https:\/\/(rzp\.io|api\.razorpay\.com|pages\.razorpay\.com)\//;
 let upgTimer = null, upgStarted = false;
