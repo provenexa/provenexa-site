@@ -278,6 +278,26 @@ details.fullb summary{cursor:pointer;font-weight:700;color:var(--acc)}
 .cfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;border-top:1px solid var(--line);margin-top:10px;padding-top:12px;font-size:13px;color:var(--muted)}
 .cfoot a{color:var(--acc);font-weight:700}
 .invite .ghost{margin-left:8px;font-size:12.5px;padding:3px 9px}
+/* 22 Dec 2026: MEETING BRIEF (promised for January on the pricing page; look approved by Sumit 22 Dec): one white A4 page, to print or send */
+.mbwin{position:fixed;inset:0;z-index:60;background:rgba(17,17,17,.62);overflow-y:auto;padding:3vh 16px}
+.mbbar{max-width:794px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#111;color:#fff;padding:10px 14px}
+.mbbar b{flex:1;font-size:14px;min-width:120px}.mbbar button,.mbbar a{background:none;border:1px solid #fff;color:#fff;font:700 13px var(--sans);padding:7px 12px;cursor:pointer;text-decoration:none}
+.mbbar .go{background:#fff;color:#111}.mbbar button:focus-visible,.mbbar a:focus-visible{outline:2px solid #8fb9a2;outline-offset:2px}
+.mbpg{max-width:794px;margin:0 auto;min-height:1123px;padding:56px 60px 44px;display:flex;flex-direction:column;background:#fff;color:#2b2b2b;font:15px/1.45 var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mbpg .k{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:#6b6b6b;border-top:3px solid #111;padding-top:8px}.mbpg .k b{color:#1d5c45}
+.mbpg h2{font-size:42px;line-height:1.05;letter-spacing:-.03em;color:#111;margin:14px 0 2px;font-weight:800;overflow-wrap:anywhere}.mbpg .sub{color:#6b6b6b}
+.mbpg h3{font:800 12.5px var(--sans);color:#1d5c45;margin:0 0 6px;letter-spacing:.02em}.mbpg section{margin-top:19px;break-inside:avoid}
+.mbpg .row{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:8px 0;border-top:1px solid #d4d2ca}.mbpg time{font-weight:800;color:#111;font-size:13.5px}.mbpg small{color:#6b6b6b;font-size:12.5px}
+.mbpg .mean{font-size:17px;line-height:1.42;color:#111;margin:0}.mbpg .v{margin:6px 0 0;padding-left:12px;border-left:4px solid #1d5c45}
+.mbpg ol{margin:0;padding:0;list-style:none;counter-reset:q}.mbpg li{counter-increment:q;display:grid;grid-template-columns:30px 1fr;font-size:18px;line-height:1.35;font-weight:700;color:#111;padding:7px 0;border-top:1px solid #d4d2ca}.mbpg li:before{content:counter(q);color:#1d5c45;font-weight:800}
+.mbpg .they{border:2px solid #111;padding:13px 16px}.mbpg .they p{margin:0}.mbpg .they .qq{font-size:17px;font-weight:800;color:#111;margin-bottom:5px}
+.mbpg .nk{color:#6b6b6b;font-size:13.5px}.mbpg .notes{flex:1;min-height:58px;margin-top:18px;background:repeating-linear-gradient(#fff 0 27px,#d4d2ca 27px 28px)}.mbpg .notes span{font-size:12.5px;color:#6b6b6b;background:#fff;padding-right:8px}
+.mbpg footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px;border-top:1px solid #111;margin-top:14px;padding:9px 0 0;font-size:12px;color:#6b6b6b;background:none}
+.mbpg footer span{display:flex;align-items:center;gap:10px}.mbpg footer img{height:26px;width:auto}
+@media (max-width:600px){.mbwin{padding:0}.mbbar b{flex:1 1 70%}.mbbar button,.mbbar a{order:2}.mbbar [data-mbclose]{order:1}.mbpg{min-height:0;padding:20px 18px 24px}.mbpg h2{font-size:34px}.mbpg .row{grid-template-columns:1fr;gap:1px}.mbpg .notes{display:none}}
+@media print{@page{size:A4;margin:0}body.mbopen>*:not(.mbwin){display:none!important}body.mbopen{background:#fff;overflow:visible!important}.mbwin{position:static;padding:0;background:none;overflow:visible}.mbbar{display:none}
+ .mbpg{max-width:none;width:210mm;min-height:295mm;padding:11mm 15mm 8mm;font-size:14px;line-height:1.38}.mbpg .row{grid-template-columns:90px 1fr;gap:12px;padding:6px 0}.mbpg section{margin-top:13px}
+ .mbpg .notes{display:block;min-height:0;margin-top:12px}.mbpg h2{font-size:36px;margin-top:10px}.mbpg .mean{font-size:15.5px;line-height:1.36}.mbpg li{font-size:16px;padding:5px 0}.mbpg .they{padding:10px 14px}.mbpg .they .qq{font-size:15.5px}}
 /* 22 Dec 2026 (Sumit: "make it look a little better"; design of 11 Dec: "plan details can be at the top right over the worth a look.
    Upgrade to plan must be polished"): the Your plan box and the three-step plan chooser (plan, invoice, payment) */
 .pbox{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--acc);padding:14px 16px;margin-bottom:22px}
@@ -1593,6 +1613,69 @@ async function cbAsk(btn) {
   try { localStorage.setItem("nm-brief-asked", JSON.stringify([...briefAsks(), {c: company.toLowerCase(), t: Date.now()}].slice(-50))); } catch (e) {}
   render();
 }
+// ---------------------------------------------------------------- MEETING BRIEF (22 Dec 2026; promised for January)
+// One page to take into a meeting. It comes whole from us in account_reads.read.mb, written and checked at source by hand:
+// {d: written, h: [[date, line, whose word]], m: what it means, q: [three questions], a: {q, a}, nk: [not known yet]}.
+// Paid plans, on the accounts they follow, like the call brief. No brief yet: the member asks us. 'meeting_prep' counts
+// briefs opened, never a meeting held.
+const MB_TEXT = new Map(); let mbBack = null;
+const mbOf = c => { const r = READS.get(c.name.toLowerCase()), b = r && r.mb; return b && b.d && (b.h || []).length && b.m && (b.q || []).length === 3 && b.a && b.a.q ? b : null; };
+const mbNewer = (c, b) => (c.moves || []).filter(m => m.category && m.day > b.d).length;
+function meetBox(c) {
+  if (!member || member.plan === "free" || !c.yours) return "";
+  const b = mbOf(c);
+  if (!b) {
+    const asked = briefAsks().some(a => a.c === "mb:" + c.name.toLowerCase());
+    return `<div class="cbox cb o0"><h5>Meeting brief</h5><p>One page to take into a meeting. There is none for this company yet.</p>${asked
+      ? `<p class="small"><b>Asked ✓</b> We write it within one working day. It shows here once it is ready.</p>`
+      : `<div class="askrow"><button class="askb" type="button" data-mbask="${esc(c.name)}">Ask us for it</button><span>We write it within one working day.</span></div>`}</div>`;
+  }
+  const n = mbNewer(c, b);
+  return `<div class="cbox cb o0"><h5>Meeting brief</h5><p>One page to take with you: what happened, three questions to ask, and what they will ask you.</p><button class="askb" type="button" data-mbopen="${esc(c.name)}">Prepare my meeting</button><p class="small" style="margin-top:8px">Written ${fmt(b.d, true)}.${n ? ` ${n} newer move${n === 1 ? "" : "s"} since: see Dated moves.` : ""}</p></div>`;
+}
+function mbClose() {
+  const w = document.querySelector(".mbwin"); if (!w) return;
+  w.remove(); document.body.classList.remove("mbopen"); document.body.style.overflow = "";
+  const t = mbBack && document.querySelector(`[data-mbopen="${CSS.escape(mbBack)}"]`); if (t) t.focus();
+}
+function mbOpen(name) {
+  const c = COS.find(x => x.name === name), b = c && mbOf(c); if (!b) return;
+  mbClose(); mbBack = name; track("meeting_prep", name);
+  const [what, ours] = b.m.split(/\s*Our view:\s*/), n = mbNewer(c, b), sub = [stageLabel(c), c.city].filter(Boolean).join(" · ");
+  MB_TEXT.set(name, `Meeting brief: ${name}\n\nWhat happened\n${b.h.map(x => `- ${x[0]}: ${x[1]} (${x[2]})`).join("\n")}\n\nWhat it means\n${b.m}\n\nThree questions to ask\n${b.q.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\nWhat they will ask you\n${b.a.q}\n${b.a.a}\n\nNext Moves by Provenexa`);
+  const w = document.createElement("div"); w.className = "mbwin"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Meeting brief: " + name);
+  w.innerHTML = `<div class="mbbar"><b>Meeting brief</b><button class="go" type="button" data-mbprint>Print or save as PDF</button><button type="button" data-mbcopy>Copy text</button><a data-mbwa href="https://wa.me/?text=${encodeURIComponent(MB_TEXT.get(name))}" target="_blank" rel="noopener">Send to my WhatsApp</a><button type="button" data-mbclose aria-label="Close">×</button></div>
+  <div class="mbpg"><div class="k"><b>Meeting brief</b><span>Written ${fmt(b.d, true)}</span></div><h2>${esc(name)}</h2><div class="sub">${esc(sub)}</div>
+  <section><h3>What happened</h3>${b.h.map(x => `<div class="row"><time>${esc(x[0])}</time><div>${esc(x[1])} <small>${esc(x[2])}</small></div></div>`).join("")}${n ? `<small>${n} newer move${n === 1 ? "" : "s"} since this was written: see the company's page.</small>` : ""}</section>
+  <section><h3>What it means</h3><p class="mean">${esc(what)}</p>${ours ? `<p class="mean v"><b>Our view:</b> ${esc(ours)}</p>` : ""}</section>
+  <section><h3>Three questions to ask</h3><ol>${b.q.map(x => `<li><span>${esc(x)}</span></li>`).join("")}</ol></section>
+  <section class="they"><h3>What they will ask you</h3><p class="qq">${esc(b.a.q)}</p><p>${esc(b.a.a)}</p></section>
+  ${(b.nk || []).length ? `<section class="nk"><b>Not known yet:</b> ${b.nk.map(esc).join("; ")}.</section>` : ""}
+  <div class="notes"><span>Your notes</span></div><footer><span><img src="/assets/lockup-print.png" alt="Provenexa Research, Next Moves"></span><span>From public information. Check anything you plan to quote.</span></footer></div>`;
+  document.body.appendChild(w); document.body.classList.add("mbopen"); document.body.style.overflow = "hidden"; w.querySelector("[data-mbprint]").focus();
+  w.addEventListener("click", async e => {
+    if (e.target === w || e.target.closest("[data-mbclose]")) { mbClose(); return; }
+    if (e.target.closest("[data-mbprint]")) { track("meeting_prep_print", name); const t = document.title; document.title = `Meeting brief - ${name}`; window.print(); document.title = t; return; }
+    if (e.target.closest("[data-mbwa]")) { track("meeting_prep_whatsapp", name); return; }
+    const cp = e.target.closest("[data-mbcopy]"); if (cp) { track("meeting_prep_copy", name);
+      try { await navigator.clipboard.writeText(MB_TEXT.get(name)); cp.textContent = "Copied ✓"; } catch (x) { cp.textContent = "Could not copy"; } setTimeout(() => { cp.textContent = "Copy text"; }, 2500); }
+  });
+  w.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.stopPropagation(); mbClose(); return; }
+    if (e.key !== "Tab") return;
+    const f = [...w.querySelectorAll(".mbbar button,.mbbar a")], a = document.activeElement;
+    if (e.shiftKey && a === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+  });
+}
+async function mbAsk(btn) {
+  const company = btn.dataset.mbask;
+  track("meeting_brief_ask", company);
+  btn.disabled = true; btn.textContent = "Sending…";
+  const {error} = await sb.from("brief_requests").insert({company});
+  if (error) { btn.disabled = false; btn.textContent = "Ask us for it"; btn.nextElementSibling.textContent = "Could not send that just now. Please try again, or write to research@provenexa.com."; return; }
+  try { localStorage.setItem("nm-brief-asked", JSON.stringify([...briefAsks(), {c: "mb:" + company.toLowerCase(), t: Date.now()}].slice(-50))); } catch (e) {}
+  render();
+}
 function coPage(c) {
   const r = READS.get(c.name.toLowerCase());
   // 17 Nov 2026: the brief is built only from the company's own moves (the rows the loader kept in the tabs). For a company a
@@ -1668,6 +1751,7 @@ function coPage(c) {
       </div>
       <div class="cside">
         ${callBox(c, r, ms)}
+        ${meetBox(c)}
         <div class="cbox o4"><h5>Dated moves</h5>${steps}</div>
         ${who ? `<div class="cbox o3"><h5>Who can act</h5>${who}</div>` : ""}
         <div class="cbox o6"><h5>Likely person</h5>${person}</div>
@@ -2047,6 +2131,8 @@ document.addEventListener("click", e => {
   const ab = e.target.closest("[data-askbrief]"); if (ab) { if (!ab.disabled) askBrief(ab); return; }
   const qo = e.target.closest("[data-qbopen]"); if (qo) { if (!qo.disabled) qbOpen(qo); return; }
   const fop = e.target.closest("[data-freeopen]"); if (fop) { if (!fop.disabled) freeOpen(fop); return; }
+  const mbo = e.target.closest("[data-mbopen]"); if (mbo) { mbOpen(mbo.dataset.mbopen); return; }   // 22 Dec: meeting brief
+  const mba = e.target.closest("[data-mbask]"); if (mba) { if (!mba.disabled) mbAsk(mba); return; }
   const cbo = e.target.closest("[data-cbopen]"); if (cbo) { cbOpen(cbo); return; }          // 11 Dec: call brief
   const cbc = e.target.closest("[data-cbcopy]"); if (cbc) { cbCopy(cbc); return; }
   const cbw = e.target.closest("[data-cbwa]"); if (cbw) { track("call_prep_whatsapp", cbw.dataset.cbwa); return; }
