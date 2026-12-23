@@ -1299,7 +1299,8 @@ const QB_ASK = {
   plant: {clearance: "When does work start{at}, and who will set up the vendor list for the site?",
           planned: "When does the site{at} start, and who will set up its vendor list?",
           building: "When does the shop floor{at} start hiring, and will it go through vendors?",
-          started: "Is shift hiring{at} direct or through vendors, and how do we get on the vendor list?"},
+          started: "Is shift hiring{at} direct or through vendors, and how do we get on the vendor list?",
+          energy: "Who runs the site{at} day to day, and does any of that work go to outside firms?"},
   supplier: {orders: "Will these orders need extra shifts{at}, and who supplies contract staff?",
              capacity: "When does the new line{at} start, and who supplies its shift staff?"}};
 // the stage of each dated move, from its own words (same ordered rules as natsweep/linked_test/quick_brief_shadow/quick_brief.py)
@@ -1357,9 +1358,17 @@ function qbDontKnow(c, ms, hasPerson) {
   return out.slice(0, 4);
 }
 function qbAsk(c) {
-  const t = (QB_ASK[c.category] || {})[c.stage];
+  // 23 Dec 2026: three misfits fixed (Sumit: "Yes, prepare them"). An office on the plants tab is asked about seats, not
+  // shifts; a running solar or wind site has no shop floor; a centre that is expanding already has its first roles.
+  const m = (c.moves || []).find(x => x.category === c.category), h = m ? String(m.headline || "") : "";   // the latest move on the tab
+  let cat = c.category, stage = c.stage;
+  if (cat === "plant" && m && (m.kind_label === "Office / centre" || /\b((engineering|sales|corporate|regional|new) offices?|delivery cent(re|er)s?)\b/i.test(h)) && !/\b(gateway|warehous\w*|logistics|plant (at|in|now)|demonstration plant)\b/i.test(h)) {
+    cat = "gcc"; stage = stage === "started" ? "opened" : "announced";
+  } else if (cat === "plant" && ["started", "building"].includes(stage) && /\b(solar|wind (power|farm|energy|project|turbines?))\b/i.test(h) && !/manufactur|factory|\bmodules?\b|\bcells?\b/i.test(h)) stage = stage === "started" ? "energy" : "planned";
+  else if (cat === "gcc" && stage === "announced" && /\bexpan(d|ds|ding|sion)\b/i.test(h)) stage = "growing";
+  const t = (QB_ASK[cat] || {})[stage];
   if (!t) return "";
-  const at = c.city ? (QB_STATES.has(c.city) ? ` in ${c.city}` : ` at ${c.city}`) : (c.state && QB_STATES.has(c.state) ? ` in ${c.state}` : "");
+  const at = c.city ? ` in ${c.city}` : (c.state && QB_STATES.has(c.state) ? ` in ${c.state}` : "");
   return t.replace("{at}", at);
 }
 // Free plan: which companies this member opened a quick brief for this month (their own rows only; SQL 021).
