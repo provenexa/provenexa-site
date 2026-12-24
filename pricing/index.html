@@ -201,7 +201,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
         <div class="price" data-m="Rs 999" data-y="Rs 9,999">Rs 999 <small data-m="/ month" data-y="/ year">/ month</small></div>
         <div class="gst" data-m="+ 18% GST: Rs 1,178.82 in all" data-y="+ 18% GST: Rs 11,798.82 in all">+ 18% GST: Rs 1,178.82 in all</div>
         <div class="bill" data-mlink="" data-m="" data-y="Rs 833 a month, billed yearly"><a class="yv" href="#yearly">Best value: pay yearly, 2 months free &rsaquo;</a></div></div>
-      <div class="cta"><a class="btn" href="../members/">Sign in to upgrade</a></div>
+      <div class="cta"><a class="btn" href="../members/" data-yhref="mailto:research@provenexa.com?subject=Yearly%20plan%20-%20Individual&amp;body=Hello%2C%0D%0A%0D%0AI%20would%20like%20the%20Individual%20plan%20for%20a%20year.%0D%0A%0D%0AThe%20email%20I%20sign%20in%20with%3A%20" data-ytext="Email us to pay yearly">Sign in to upgrade</a></div>
       <ul>
         <li class="lead">Everything in Free, plus</li>
         <li>Same-day moves, not a week late</li>
@@ -217,7 +217,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
         <div class="price" data-m="Rs 1,999" data-y="Rs 19,999">Rs 1,999 <small data-m="/ month" data-y="/ year">/ month</small></div>
         <div class="gst" data-m="+ 18% GST: Rs 2,358.82 in all" data-y="+ 18% GST: Rs 23,598.82 in all">+ 18% GST: Rs 2,358.82 in all</div>
         <div class="bill" data-mlink="" data-m="" data-y="Rs 1,667 a month, billed yearly"><a class="yv" href="#yearly">Best value: pay yearly, 2 months free &rsaquo;</a></div></div>
-      <div class="cta"><a class="btn" href="../members/">Sign in to upgrade</a></div>
+      <div class="cta"><a class="btn" href="../members/" data-yhref="mailto:research@provenexa.com?subject=Yearly%20plan%20-%20Plus&amp;body=Hello%2C%0D%0A%0D%0AI%20would%20like%20the%20Plus%20plan%20for%20a%20year.%0D%0A%0D%0AThe%20email%20I%20sign%20in%20with%3A%20" data-ytext="Email us to pay yearly">Sign in to upgrade</a></div>
       <ul>
         <li class="lead">Everything in Individual, plus</li>
         <li>All of India in your category</li>
@@ -231,7 +231,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
         <div class="price" data-m="Rs 5,999" data-y="Rs 59,999">Rs 5,999 <small data-m="/ month" data-y="/ year">/ month</small></div>
         <div class="gst" data-m="+ 18% GST: Rs 7,078.82 in all" data-y="+ 18% GST: Rs 70,798.82 in all">+ 18% GST: Rs 7,078.82 in all</div>
         <div class="bill" data-mlink="up to 5 people · " data-m="" data-y="up to 5 people · Rs 5,000 a month, billed yearly">up to 5 people · <a class="yv" href="#yearly">Best value: pay yearly, 2 months free &rsaquo;</a></div></div>
-      <div class="cta"><a class="btn" href="mailto:research@provenexa.com?subject=7-day%20trial%20-%20Team%20plan">Start a 7-day trial</a></div>
+      <div class="cta"><a class="btn" href="mailto:research@provenexa.com?subject=7-day%20trial%20-%20Team%20plan" data-yhref="mailto:research@provenexa.com?subject=7-day%20trial%20-%20Team%20plan%2C%20yearly">Start a 7-day trial</a></div>
       <ul>
         <li class="lead">Plus, for up to 5 people</li>
         <li>One shared account list: coming in January</li>
@@ -377,6 +377,11 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
     if(el.classList.contains('price')){el.firstChild.nodeValue=v+' '}
     else if(!y&&el.dataset.mlink!==undefined){el.innerHTML=el.dataset.mlink+'<a class="yv" href="#yearly">Best value: pay yearly, 2 months free &rsaquo;</a>'}   // 22 Nov 2026
     else{el.textContent=v}
+  });
+  // 24 Dec 2026: yearly plans are taken by email for now
+  document.querySelectorAll('[data-yhref]').forEach(el=>{
+    const d=el.dataset;d.mhref=d.mhref||el.getAttribute('href');d.mtext=d.mtext||el.textContent;
+    el.setAttribute('href',y?d.yhref:d.mhref);el.textContent=y?(d.ytext||d.mtext):d.mtext;
   });
 });
 // 22 Nov 2026: 'Best value: pay yearly' and /pricing/#yearly switch the page to the yearly prices
