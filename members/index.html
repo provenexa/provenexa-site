@@ -1067,6 +1067,12 @@ async function loadAll() {
     else if (!by.get(k).category && r.category) Object.assign(by.get(k), {category: r.category, stage: r.stage, rowStage: r.row_stage || r.stage, city: r.city, state: r.state});   // 17 Nov 2026
     by.get(k).moves.push(r);
   }
+  // 24 Dec 2026 (Sumit: "Yes, prepare it"): a followed company can have moves on more than one tab. It takes the tab that
+  // is open if it has a move there, else the other tab, and only then a hidden one. Before, its newest move decided alone.
+  for (const c of by.values()) {
+    const tabbed = c.moves.filter(m => m.category), r = tabbed.find(m => m.category === member.category) || tabbed.find(m => LANE[m.category]);
+    if (r && r.category !== c.category) Object.assign(c, {category: r.category, stage: r.stage, rowStage: r.row_stage || r.stage, city: r.city, state: r.state});
+  }
   READS = new Map();
   { const {data: rd} = await pReads; for (const r of rd || []) READS.set(r.company.toLowerCase(), r.read); }
   const mineSet = new Set(mine.map(a => a.company.toLowerCase()));
@@ -1234,7 +1240,8 @@ const NO_PLACE = new Set(["Won an order", "Leadership change", "Raised money", "
 function moveLine(m, c) {
   let s = KIND_LINE[m.kind_label];
   if (!s) { const sr = (STAGE_READ[c.category] || {})[c.stage]; return sr ? sr[0] : "In the news."; }   // plain "News": say the stage, not the story
-  if (c.city && !NO_PLACE.has(s)) s += ` in ${c.city}`;
+  const at = m.category && m.category !== c.category ? m.city : c.city;   // a move from another tab keeps its own place
+  if (at && !NO_PLACE.has(s)) s += ` in ${at}`;
   return s + ".";   // 16 Nov: sizes from headlines were tested and dropped (1 in 5 wrong: other companies' numbers, market totals)
 }
 function agoWords(day) {
@@ -2000,7 +2007,9 @@ function render() {
   const sorted = fold ? all.filter(c => !folded.includes(c)) : all;
   $("count").textContent = `${all.length} ${above.size ? "more " : ""}compan${all.length === 1 ? "y" : "ies"} · newest first`;
   const shownN = noFilter && !view.expanded ? (sorted.length <= 7 ? 7 : 5) : view.shown;   // 14 Nov (Sumit): 5 rows, then "Show N more"
-  const label = (c) => ((CATS[c.category] || {st: []}).st.find(s => s[0] === c.rowStage) || [, c.category ? "" : "Your account"])[1];
+  // the row shows the newest move, so when that move belongs to another tab its own stage goes beside it
+  const label = (c) => { const m = c.moves[0], own = m.category && m.category !== c.category, k = own ? m.category : c.category;
+    return ((CATS[k] || {st: []}).st.find(s => s[0] === (own ? m.row_stage || m.stage : c.rowStage)) || [, k ? "" : "Your account"])[1]; };
   // 12 Nov DRAFT: the stage in words, with 'watching' under it (the coloured letters and their legend are gone)
   const stageWords = (c) => `<span class="stw"${c.category && meanOf(label(c)) ? ` title="${esc(meanOf(label(c)))}"` : ""}>${esc(c.category ? label(c) : "")}${!(READS.get(c.name.toLowerCase()) || {}).s && watching(c) ? '<small title="Fewer than two moves in the last 30 days">watching</small>' : ""}</span>`;
   { // 12 Nov DRAFT: the 'Showing' line: the filters in force, each with an x, and two switches
