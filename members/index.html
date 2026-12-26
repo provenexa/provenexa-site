@@ -798,7 +798,7 @@ const PICKL = {openg: "Opened their centre", started30: "Started in the last 30 
 const CATS = {
   gcc: {h1: s => `New India centres in ${s}`, lede: "Global companies setting up teams in India (GCCs, global capability centres), from their first quiet steps. Newest moves first.",
         ladh: "Where each centre stands", noun: "centres", estn: "established centre",
-        st: [["registered", "Set up, not hiring yet"], ["quiet", "Hiring quietly"], ["announced", "Announced"], ["opened", "Opened"], ["growing", "Growing"], ["park", "Space for centres"]],
+        st: [["registered", "Set up, not hiring yet"], ["quiet", "Hiring quietly"], ["announced", "Announced"], ["opened", "Opened"], ["growing", "Growing"], ["handover", "Changing hands"], ["park", "Space for centres"]],
         tiles: L => [[L.filter(x => x.rowStage === "quiet").length, "hiring quietly", "stage:quiet"],
                      [L.filter(PICK.openg).length, "opened", "pick:openg"]]},
   plant: {h1: s => `Plants in ${s}, from approval to start`, lede: "New and growing plants, and the contract workers and apprentices they are likely to need. Newest moves first.",
@@ -1222,6 +1222,8 @@ const STAGE_READ = {
         announced: ["Has announced its India centre.", "Set-up vendors and the first hiring partners are usually chosen in the months after the news.", "RPO firms, recruiters, and office set-up vendors"],
         opened: ["The centre is open and running.", "Batch hiring and support services follow as it fills its seats.", "RPO firms, recruiters, and facility and security vendors"],
         growing: ["Adding people or space.", "Expansion means more hiring rounds and more seats to service.", "RPO firms, recruiters, and facility vendors"],
+        handover: ["The centre has been sold to a new owner.", "People and hiring usually move with the centre, so the person to call may change. Ask who runs hiring now before you pitch.", "Staffing and RPO firms that already supply the new owner, and those that supplied the centre before"],
+        saletalks: ["A sale of all or part of the centre is reported. Nothing is signed.", "If a sale goes ahead, the person to call may change. Stay close to the people you know there, and ask what is changing.", "Staffing and RPO firms that supply the centre today, and those that supply the reported buyer"],
         park: ["A park or campus being built for global centres.", "Centres that take space here will need staff, facilities and vendors. The developer often picks facility and security partners before the first tenant moves in.", "Facility and security firms, and RPO firms tracking which centres move in"]},
   plant: {clearance: ["Has applied for approval for a plant or an expansion.", "Hiring is likely 9-24 months away*: the time to get on the vendor list is before it closes.", "Staffing firms, apprenticeship partners, and local manpower vendors"],
           planned: ["A plant or expansion is planned.", "Construction comes first; shop-floor vendors are picked closer to the start.", "Staffing firms and local manpower vendors"],
@@ -1236,8 +1238,8 @@ const KIND_LINE = {"Office / centre": "New office or centre", "Hiring": "Hiring"
   "Government approval": "Government approval received", "Land / clearance": "Land or site clearance", "Registered in India": "Set up its India company",
   "People move": "Leadership change", "Fundraise": "Raised money", "Deal / ownership": "Deal or ownership change", "Plans to list": "Plans to list its shares",
   "Tender": "Out to tender", "Setback": "Setback", "Stopped for now": "Work stopped for now", "Project dropped / stalled": "Project dropped or stalled",
-  "Workers freed": "Workers let go"};
-const NO_PLACE = new Set(["Won an order", "Leadership change", "Raised money", "Deal or ownership change", "Plans to list its shares", "Set up its India company"]);
+  "Workers freed": "Workers let go", "Centre sold": "The India centre was sold to a new owner", "Sale talks": "Talks to sell the centre are reported"};
+const NO_PLACE = new Set(["Won an order", "Leadership change", "Raised money", "Deal or ownership change", "Plans to list its shares", "Set up its India company", "The India centre was sold to a new owner", "Talks to sell the centre are reported"]);
 function moveLine(m, c) {
   let s = KIND_LINE[m.kind_label];
   if (!s) { const sr = (STAGE_READ[c.category] || {})[c.stage]; return sr ? sr[0] : "In the news."; }   // plain "News": say the stage, not the story
@@ -1256,6 +1258,8 @@ const WATCH_NEXT = {
         announced: "the first job ads, a centre head named, the office opening",
         opened: "batch hiring drives, more floors or a second site",
         growing: "the next hiring round, new space, a new city",
+        handover: "the date people move, and who runs hiring after that",
+        saletalks: "a signed deal, or word that the talks have ended",
         park: "the first centres that sign up, the opening date, the floors handed over"},
   plant: {clearance: "the approval itself, land allotment, the start of construction",
           planned: "land, a construction contract, a start date",
@@ -1290,6 +1294,8 @@ const QB_VIEW = {
         announced: "In our view, the next few months matter most. Hiring partners are often picked soon after the news.",
         opened: "In our view, the centre is filling its seats. That means batch hiring and services for the new office.",
         growing: "In our view, growth means another hiring round. It is a reason to call the India team.",
+        handover: "In our view, the person to call may change here. Find out who runs hiring now, the old owner or the new one.",
+        saletalks: "In our view, this is an account to keep, not to drop. Ask what is changing before you send a big proposal.",
         park: "In our view, this is a lead to watch, not a centre to pitch yet. The first tenants named here will be the real accounts."},
   plant: {clearance: "In our view, this is early. The time to get known is before the vendor list is drawn up.",
           planned: "In our view, the plan is set but the site is not running. Vendors are picked closer to the start.",
@@ -1303,6 +1309,8 @@ const QB_ASK = {
         announced: "When do the first roles open{at}, and is the hiring-partner list set yet?",
         opened: "How many seats are you filling{at} this year, and which roles are hardest?",
         growing: "Where does the next hiring round happen, and who manages hiring partners?",
+        handover: "Who runs hiring for the centre{at} now, and will the earlier hiring partners stay?",
+        saletalks: "Is anything changing in your hiring plans{at} over the next few months?",
         park: "Which centres have taken space here{at}, and who runs facilities for the park?"},
   plant: {clearance: "When does work start{at}, and who will set up the vendor list for the site?",
           planned: "When does the site{at} start, and who will set up its vendor list?",
@@ -1490,7 +1498,7 @@ async function followAcc(btn) {
   loadAll();
 }
 // ---------------------------------------------------------------- the company page (12 Nov 2026, from Sumit's drawing)
-const stageLabel = c => ((CATS[c.category] || {st: []}).st.find(s => s[0] === c.stage) || [, ""])[1];
+const stageLabel = c => ((CATS[c.category] || {st: []}).st.find(s => s[0] === (c.stage === "saletalks" ? "handover" : c.stage)) || [, ""])[1];
 // 17 Nov 2026 (quick brief): the move's stage from its own words, and whose word it is (general label only)
 const qbStepHtml = (m, c) => { const [w, lab] = qbBasis(m); return `<div class="step"><span class="d">${fmt(m.day, true)}</span><span>${m.isNew ? '<span class="tg new">NEW</span>' : ""}<span class="k">${esc(qbTag(m, c))}</span>${esc(m.headline)}<span class="qb-basis">${esc(w)}${w.startsWith("The company") || w === "Reported" ? " · " + esc(lab) : ""}</span></span></div>`; };
 const stepHtml = m => `<div class="step"><span class="d">${fmt(m.day, true)}</span><span>${m.isNew ? '<span class="tg new">NEW</span>' : ""}<span class="k">${esc(m.kind_label || "")}</span>${esc(m.headline)}${String(m.url || "").startsWith("src:") ? ` <span class="sw">· ${esc(m.url.slice(4))}</span>` : ""}</span></div>`;
@@ -1547,6 +1555,8 @@ const CB_SAY = {
         announced: "I saw the news that your India centre is coming.",
         opened: "I saw that your India centre is now open.",
         growing: "I saw that your India centre is growing.",
+        handover: "I saw the news about your India centre and its new owner.",
+        saletalks: "I wanted to check in with you about your India centre.",
         park: "I saw that a new park for global centres is coming up."},
   plant: {clearance: "I saw that you have applied for approval for a plant or an expansion.",
           planned: "I saw that you are planning a new plant or an expansion.",
@@ -1787,6 +1797,7 @@ const hashCo = () => { const m = location.hash.match(/^#c=(.+)$/); try { return 
 // 20 Nov 2026 (Sumit, after Manju's first look): every stage word explained. Hover shows it on a computer; the list under
 // the companies shows it on every screen. Temporary help until the help page carries it.
 const MEAN = {
+  "Changing hands": "The centre has been sold to another company, or a sale is reported. The person to call may change.",
   "Set up, not hiring yet": "The company has set up in India (a new India company or office), but we have not seen job ads yet.",
   "Hiring quietly": "Job ads for its India centre are out, but we have not seen the centre announced yet.",
   "Announced": "The company, or a news report, has said the India centre is coming.",
