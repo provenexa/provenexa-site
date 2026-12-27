@@ -175,6 +175,9 @@ label{display:block;font-weight:700;color:var(--ink);margin:0 0 6px;font-size:15
 .sugg{position:absolute;left:0;right:0;top:100%;z-index:5;list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-top:0;max-height:260px;overflow-y:auto}
 .sugg li{padding:9px 10px;border-bottom:1px solid var(--hair);cursor:pointer;color:var(--ink);font-size:14px}
 .sugg li:hover{background:var(--acc-soft)}
+.sugg li.dym,.sugg li.dym:hover{background:none;cursor:default;color:var(--muted);font-size:12.5px;padding-bottom:4px;border-bottom:0}
+.dymline{padding:14px 16px;margin:0}
+.dymline button{background:none;border:0;border-bottom:1px solid var(--acc);border-radius:0;padding:0;margin:0 2px;font:inherit;font-weight:700;color:var(--acc);cursor:pointer}
 .sugg li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .rgnote{color:var(--muted);font-size:11.5px;font-weight:400;text-align:right;margin-left:auto}
 .chip.rg{background:var(--soft);color:var(--ink)}
@@ -986,6 +989,39 @@ function matches(q) {
   }
   return [...starts, ...inside].slice(0, 8);
 }
+// 27 Dec 2026 (Sumit: "Yes, build it"): a spelling slip still finds the company ("siemans" -> Siemens). It only ASKS "Did you mean";
+// it never swaps a name by itself. slips() = letters wrong, missing, extra or swapped; it stops counting past max.
+function slips(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p2 = [], p1 = Array.from({length: b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i]; let low = i;
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(p1[j] + 1, row[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+      row.push(v); if (v < low) low = v;
+    }
+    if (low > max) return max + 1;
+    p2 = p1; p1 = row;
+  }
+  return p1[b.length];
+}
+// the start of a name, cut after each word: "Zimmer Biomet India" answers to "zimmer", "zimmerbiomet" and the whole name
+const starts = n => { const w = n.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean), out = []; let s = "";
+  for (const x of w) { s += x; if (s.length >= 4) out.push(s); } return out; };
+function closest(q, n = 3) {
+  const f = flat(q);
+  if (f.length < 5 || !/[a-z]{4}/.test(f)) return [];   // short words are one letter away from too many names
+  const max = f.length >= 8 ? 2 : 1, hits = [];
+  for (const x of NAMES) {
+    x.starts = x.starts || starts(x.name);
+    let best = max + 1;
+    for (const s of x.starts) { const d = slips(f, s, max) + (s[0] === f[0] ? 0 : 0.5); if (d < best) best = d; }
+    if (best <= max) hits.push([best, x.tab ? 0 : 1, x.name.length, x.name]);
+  }
+  hits.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  return hits.filter(h => h[0] === hits[0][0]).slice(0, n).map(h => h[3]);   // only the nearest ones
+}
 function canonical(q) {
   const f = flat(q), c = core(q);
   const exact = NAMES.filter(x => x.flat === f);
@@ -994,15 +1030,16 @@ function canonical(q) {
   return same.length === 1 ? same[0].name : null;
 }
 function showSugg() {
-  const list = matches($("company").value);
-  $("sugg").innerHTML = list.map(n => { const note = noteText(n);
+  let list = matches($("company").value);
+  const near = !list.length; if (near) list = closest($("company").value);
+  $("sugg").innerHTML = (near && list.length ? `<li class="dym" role="presentation">Did you mean</li>` : "") + list.map(n => { const note = noteText(n);
     return `<li role="option" data-name="${esc(n)}"><span>${esc(n)}</span>${note ? `<span class="rgnote">${esc(note)}</span>` : ""}</li>`; }).join("");
   $("sugg").classList.toggle("hide", !list.length);
 }
 $("company").addEventListener("input", showSugg);
 $("company").addEventListener("focus", showSugg);
 $("sugg").addEventListener("mousedown", e => e.preventDefault());
-$("sugg").addEventListener("click", e => { const li = e.target.closest("li"); if (li) { $("company").value = li.dataset.name; $("sugg").classList.add("hide"); } });
+$("sugg").addEventListener("click", e => { const li = e.target.closest("li"); if (li && li.dataset.name) { $("company").value = li.dataset.name; $("sugg").classList.add("hide"); } });
 document.addEventListener("click", e => { if (!e.target.closest(".sugg-wrap")) $("sugg").classList.add("hide"); });
 
 // ---------------------------------------------------------------- data
@@ -1170,7 +1207,11 @@ $("state").addEventListener("change", async e => {
 // ---------------------------------------------------------------- render
 // 20 Dec 2026 (Sumit: "Yes, all companies"): a company with no move for 180 days stays in our records and answers a search,
 // but it is not 'moving': it leaves the tab list, the counts and Worth a look. A followed company always shows.
-const oldHit = c => { const q = (view.q || "").trim().toLowerCase(); return q.length >= 2 && c.name.toLowerCase().includes(q); };
+// a city's older name finds it too
+const OLDCITY = {bangalore: "bengaluru", bombay: "mumbai", gurgaon: "gurugram", madras: "chennai", calcutta: "kolkata", vizag: "visakhapatnam", trivandrum: "thiruvananthapuram",
+  cochin: "kochi", baroda: "vadodara", mysore: "mysuru", aurangabad: "sambhajinagar"};
+const flatHit = (name, q) => { const f = flat(q); if (f.length < 4) return false; const w = name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" "); return w.some((_, i) => w.slice(i).join("").startsWith(f)); };   // 27 Dec 2026: "t mobile" finds T-Mobile
+const oldHit = c => { const q = (view.q || "").trim().toLowerCase(); return q.length >= 2 && (c.name.toLowerCase().includes(q) || flatHit(c.name, q)); };
 function inView() {
   const cat = member.category, allIndia = ALL_INDIA.includes(member.plan);
   const st = allIndia ? view.allIndiaState : member.state;
@@ -1951,7 +1992,7 @@ function render() {
 
   // filters with counts
   const q = view.q.toLowerCase();
-  const textHit = c => !q || c.name.toLowerCase().includes(q) || (c.city || "").toLowerCase().includes(q);
+  const textHit = c => !q || c.name.toLowerCase().includes(q) || flatHit(c.name, q) || (c.city || "").toLowerCase().includes(q) || (OLDCITY[q] && (c.city || "").toLowerCase().includes(OLDCITY[q]));
   const stageCount = s => base.filter(c => (!s || c.rowStage === s) && (!view.city || (c.city || "Site not stated") === view.city)).length;
   $("f-stage").innerHTML = [["", "All stages"], ...C.st].map(([k, l]) =>
     `<button data-stage="${k}" aria-pressed="${view.stage === k}"${meanOf(l) ? ` title="${esc(meanOf(l))}"` : ""}>${esc(l)}<span>${stageCount(k)}</span></button>`).join("");
@@ -2048,7 +2089,7 @@ function render() {
       ${folded.sort((a, b) => a.name.localeCompare(b.name)).map(c => `<button data-also="${esc(c.name)}">${esc(c.name)}</button>`).join(", ")}</div>`;
   }
   // 4 Nov (Sumit): established GCCs listed under the moving ones, with their label (no filters set, or a search that hits them)
-  const estShown = (view.stage || view.city || view.tier) ? [] : est.filter(r => !q || r.name.toLowerCase().includes(q));
+  const estShown = (view.stage || view.city || view.tier) ? [] : est.filter(r => !q || r.name.toLowerCase().includes(q) || flatHit(r.name, q));
   $("gloss-dl").innerHTML = glossHtml(member.category);
   $("estbox").innerHTML = estShown.length ? `<details class="estd"${q ? " open" : ""}><summary>${estShown.length} ${esc(C.estn || "established company")}${estShown.length === 1 ? "" : "s"} we watch</summary>
       <p>Global companies' own centres already running in India. No new move tracked yet; when one moves, it joins the list above.</p>
@@ -2072,6 +2113,12 @@ function render() {
     const block = `<div class="regs"><h5>Also in our records</h5>${regHits.map(x => { const [w, b] = where(x);
       return `<div class="regrow"><b>${esc(x.name)}</b><span class="rgnote">${w}</span>${b}</div>`; }).join("")}</div>`;
     $("rows").innerHTML = (sorted.length ? $("rows").innerHTML : "") + block;
+  } else if (q && !sorted.length && !estShown.length && !folded.length) {   // 27 Dec 2026: nothing found, so ask about the nearest spelling
+    // a city spelt wrong comes first ("hyderbad" -> Hyderabad), then company names
+    const fc = flat(view.q), cmax = fc.length >= 8 ? 2 : 1, places = fc.length < 5 ? [] : [...new Set(COS.filter(c => c.category === member.category)
+      .flatMap(c => (c.city || "").split(/,|\band\b/).map(s => s.trim())).filter(Boolean))].map(s => [slips(fc, flat(s), cmax), s]).filter(x => x[0] <= cmax).sort((x, y) => x[0] - y[0]);
+    const near = places.length ? [places[0][1]] : closest(view.q);
+    if (near.length) $("rows").innerHTML = `<p class="dymline">Nothing for "${esc(view.q)}". Did you mean ${near.map(n => `<button type="button" data-dym="${esc(n)}">${esc(n)}</button>`).join(" or ")}?</p>`;
   }
   { // 14 Nov 2026 (Sumit): Your accounts lead (their moves in this tab), then Worth a look. Both step aside while filtering.
     const lim2 = (LIMITS[member.plan] ?? 3) + (member.extra_accounts || 0);
@@ -2177,16 +2224,23 @@ document.addEventListener("click", e => {
 $("addrow").onclick = () => { $("mine").classList.add("open"); $("b-mine").setAttribute("aria-expanded", "true"); $("company").focus(); };
 $("b-mine").onclick = () => { const o = $("mine").classList.toggle("open"); $("b-mine").setAttribute("aria-expanded", String(o)); };
 $("b-fx").onclick = () => { const o = $("fx").classList.toggle("open"); $("b-fx").setAttribute("aria-expanded", String(o)); };
+$("rows").addEventListener("click", e => { const d = e.target.closest("[data-dym]"); if (!d) return; e.stopPropagation(); $("q").value = view.q = d.dataset.dym; view.shown = 30; render(); });
 $("q").addEventListener("input", e => { view.q = e.target.value.trim(); view.shown = 30; render(); });
 $("more").onclick = () => { if (!view.expanded) { view.expanded = true; view.shown = 30; } else view.shown += 30; render(); };
 
 // ---------------------------------------------------------------- my accounts
+let askedSpelling = "";
 $("f-add").onsubmit = async e => {
   e.preventDefault();
   const typed = $("company").value.trim().replace(/\s+/g, " ");
   if (typed.length < 2) return;
   await loadNames();   // 20 Nov: the name list loads in the background; adding waits for it (at once if it is in)
   const company = canonical(typed) || typed;
+  if (!known.has(company.toLowerCase()) && askedSpelling !== typed.toLowerCase()) {   // 27 Dec 2026: ask once before adding a name that looks misspelt
+    const near = matches(typed).length ? [] : closest(typed);
+    if (near.length) { askedSpelling = typed.toLowerCase(); showSugg();
+      say("m-add", `Did you mean ${near.join(" or ")}? Tap the name to use it, or press + again to keep "${typed}".`); return; }
+  }
   $("sugg").classList.add("hide");
   $("b-add").disabled = true;
   const {error} = await sb.from("my_accounts").insert({company});
