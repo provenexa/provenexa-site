@@ -263,6 +263,24 @@ button.tile{font:inherit;font-weight:400;text-align:left;cursor:pointer;color:in
 .cbox p{margin:0 0 6px;font-size:15px;line-height:1.5}
 .cbox .step{grid-template-columns:1fr;gap:2px;padding:8px 0}
 .cbox .step .d{color:var(--ink);font-weight:700}
+/* 28 Dec 2026: hiring picture block on GCC company pages */
+.hp-fill{background:var(--card);border:1px solid var(--line);padding:12px 14px;margin:0 0 14px;font-size:15.5px;line-height:1.45;color:var(--ink)}
+.hp-fill b{font-weight:700;color:var(--ink)}
+.hp-lab{display:block;font:800 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.hp-subh{font:800 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:16px 0 8px}
+.hp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;min-width:0}
+.hp-tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+.hp-tbl th,.hp-tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hair);font-size:14px;line-height:1.45;vertical-align:top;color:var(--body);overflow-wrap:break-word}
+.hp-tbl th{font:800 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.hp-tbl tbody tr:last-child td{border-bottom:0}
+.hp-tbl td.hp-n{font-weight:700;color:var(--ink);width:48px;white-space:nowrap}
+.hp-bar{display:block;height:5px;background:var(--acc);margin-top:5px}
+.hp-sub{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:400}
+.hp-age>div+div{margin-top:4px}
+.cmain p.hp-note{margin:10px 0 0;max-width:none}
+.hp-kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 12px;margin:0;font-size:14.5px;line-height:1.45}
+.hp-kv dt{color:var(--muted)}
+.hp-kv dd{margin:0;color:var(--ink);overflow-wrap:break-word}
 /* 17 Nov 2026: QUICK BRIEF (facts first; Sumit: "the new quick brief is the right path, till we get the need for actual account brief") */
 .qview{background:var(--card);border-left:4px solid var(--acc);padding:10px 14px;margin:4px 0 12px;font-size:16.5px;line-height:1.55;max-width:38em}
 .qask{font-weight:700;color:var(--ink);border-left:4px solid var(--acc);padding:2px 0 2px 14px}
@@ -475,7 +493,9 @@ body:has(#s-email:not(.hide)) footer,body:has(#s-code:not(.hide)) footer{text-al
   .cpage{padding:12px 14px 24px}
   .ccols{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:18px}
   .cmain,.cside{display:contents}
-  .o0{order:0}.o1{order:1}.o2,.o2b,.o2c{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}
+  .o0{order:0}.o1{order:1}.o2,.o2b,.o2c{order:2}.hp-o1{order:3}.hp-o2{order:4}.o3{order:5}.o4{order:6}.o5{order:7}.o6{order:8}.o7{order:9}
+  /* 28 Dec 2026: hiring picture stays inside 375 px phone width */
+  .hp-o1{min-width:0}.hp-tbl th,.hp-tbl td{padding:7px 8px;font-size:13px}
   .csec,.cbox{margin-bottom:20px}
   .cmain p{font-size:16px}
   .cmeta{display:block}.cmeta .sep{display:none}.cmeta span{display:block;margin-top:3px}
@@ -874,6 +894,8 @@ let EXTRA = null;   // 30 Nov: the member's own row for the first screen and the
 let startDone = false, startBuilt = false;
 let PREV, SINCE = null;   // 4 Nov (Sumit): last visit before this one, and the time after which a move counts as NEW
 let READS = new Map();   // 29 Oct: the account read per company (paid plans; Free gets none from the database)
+// 28 Dec 2026: newest hiring_picture row per GCC company (lower-case company name -> row)
+let HIRING = new Map();
 let view = {tier: "", stage: "", city: "", q: "", shown: 30, open: null, allIndiaState: "", pick: "", onlyMine: false, onlyNew: false};
 function clearFilters() { Object.assign(view, {tier: "", stage: "", city: "", q: "", pick: "", onlyMine: false, onlyNew: false, shown: 30}); $("q").value = ""; }
 // 1 Nov 2026 (Sumit): four groups by size and pace (set nightly by the loader); group 4 folded but every name shown
@@ -1074,6 +1096,9 @@ async function loadAll() {
      "company, day, kind_label, headline, url, category, stage, city, state, loaded_at, tier",
      "company, day, kind_label, headline, url, category, stage, city, state, loaded_at"], 20000);   // before SQL 016: no groups yet
   const pReads = allRows((c, o) => sb.from("account_reads").select(c, o).order("company"), ["company, read"]);
+  // 28 Dec 2026: load recent hiring_picture rows alongside account_reads (silent fallback if table is missing or empty)
+  const hiringSince = new Date(Date.parse(todayIST() + "T00:00:00Z") - 10 * 864e5).toISOString().slice(0, 10);
+  const pHiring = sb.from("hiring_picture").select("company, read_day, total, facts").gte("read_day", hiringSince).order("read_day", {ascending: false}).then(x => x, () => ({data: null, error: true}));
   const pNames = loadNames();
   // 4 Nov: read the previous visit BEFORE noting this one, so 'new since your last visit' is right
   let {data: m, error: me} = await sb.from("members").select("plan, plan_until, extra_accounts, category, state, last_seen").maybeSingle();
@@ -1114,6 +1139,10 @@ async function loadAll() {
   }
   READS = new Map();
   { const {data: rd} = await pReads; for (const r of rd || []) READS.set(r.company.toLowerCase(), r.read); }
+  // 28 Dec 2026: keep only the newest hiring_picture row per company (rows arrive newest first)
+  HIRING = new Map();
+  { const {data: hr, error: he} = (await pHiring) || {};
+    if (!he && Array.isArray(hr)) for (const r of hr) { const k = r && r.company ? String(r.company).toLowerCase() : ""; if (k && !HIRING.has(k)) HIRING.set(k, r); } }
   const mineSet = new Set(mine.map(a => a.company.toLowerCase()));
   COS = [...by.values()].map(c => Object.assign(c, {yours: mineSet.has(c.name.toLowerCase()), old: c.latest < daysAgo(OLD_DAYS)}));
   // 4 Nov (Sumit): NEW = caught after the last visit before today (so a second look the same day still shows today's moves).
@@ -1262,7 +1291,7 @@ const STAGE_READ = {
   gcc: {registered: ["Set up in India; no hiring seen yet.", "It is early: get known to the India team before hiring starts.", "RPO firms, IT recruiters, and office and facility vendors"],
         quiet: ["Hiring in India.", "Roles are open now; ask whether it uses outside hiring partners.", "RPO firms, and IT and finance recruiters"],
         announced: ["Has announced its India centre.", "Set-up vendors and the first hiring partners are usually chosen in the months after the news.", "RPO firms, recruiters, and office set-up vendors"],
-        opened: ["The centre is open and running.", "Batch hiring and support services follow as it fills its seats.", "RPO firms, recruiters, and facility and security vendors"],
+        opened: ["The centre is open and running.", "An open centre keeps adding teams. Ask which roles are open now, and who handles hiring partners.", "RPO firms, recruiters, and facility and security vendors"],
         growing: ["Adding people or space.", "Expansion means more hiring rounds and more seats to service.", "RPO firms, recruiters, and facility vendors"],
         handover: ["The centre has been sold to a new owner.", "People and hiring usually move with the centre, so the person to call may change. Ask who runs hiring now before you pitch.", "Staffing and RPO firms that already supply the new owner, and those that supplied the centre before"],
         saletalks: ["A sale of all or part of the centre is reported. Nothing is signed.", "If a sale goes ahead, the person to call may change. Stay close to the people you know there, and ask what is changing.", "Staffing and RPO firms that supply the centre today, and those that supply the reported buyer"],
@@ -1298,7 +1327,7 @@ const WATCH_NEXT = {
   gcc: {registered: "the first India job ads, an office address, a named India head",
         quiet: "more roles, an office lease, the public announcement",
         announced: "the first job ads, a centre head named, the office opening",
-        opened: "batch hiring drives, more floors or a second site",
+        opened: "new teams and roles, more floors or a second site",
         growing: "the next hiring round, new space, a new city",
         handover: "the date people move, and who runs hiring after that",
         saletalks: "a signed deal, or word that the talks have ended",
@@ -1334,7 +1363,7 @@ const QB_VIEW = {
   gcc: {registered: "In our view, this is the early window. The India team is small, and hiring partners are not picked yet.",
         quiet: "In our view, this is a good time to say hello. Roles are open, and a useful first conversation now can lead to more later.",
         announced: "In our view, the next few months matter most. Hiring partners are often picked soon after the news.",
-        opened: "In our view, the centre is filling its seats. That means batch hiring and services for the new office.",
+        opened: "In our view, the centre is past set-up and is building its teams. Hiring now goes role by role, so the open roles are the reason to call.",
         growing: "In our view, growth means another hiring round. It is a reason to call the India team.",
         handover: "In our view, the person to call may change here. Find out who runs hiring now, the old owner or the new one.",
         saletalks: "In our view, this is an account to keep, not to drop. Ask what is changing before you send a big proposal.",
@@ -1411,7 +1440,9 @@ function qbDontKnow(c, ms, hasPerson) {
   out.push(QB_JOBNUM.test(facts) ? "How much of the stated hiring goes through outside partners or contract staff." : "How many people it will need to run.");
   if (g === "plant" && ["clearance", "planned", "building"].includes(st) && !QB_START.test(facts)) out.push("When production starts.");
   if (g === "gcc" && ["registered", "announced"].includes(st)) out.push("When India hiring starts.");
-  out.push(g === "gcc" ? "Whether hiring runs in-house or through a partner." : "Whether shop-floor hiring is direct or through local vendors.");
+  // 28 Dec 2026 (Sumit): beside roles seen on its own careers site, "in-house or through a partner" read as a contradiction
+  const ownAds = g === "gcc" && (HIRING.has(String(c.name || "").toLowerCase()) || /\bown careers (site|page)\b/i.test(facts));
+  out.push(g === "gcc" ? (ownAds ? "Whether it also uses outside hiring partners." : "Whether hiring runs in-house or through a partner.") : "Whether shop-floor hiring is direct or through local vendors.");
   if (!hasPerson) out.push("Who runs hiring for this site.");
   return out.slice(0, 4);
 }
@@ -1745,6 +1776,97 @@ async function mbAsk(btn) {
   try { localStorage.setItem("nm-brief-asked", JSON.stringify([...briefAsks(), {c: "mb:" + company.toLowerCase(), t: Date.now()}].slice(-50))); } catch (e) {}
   render();
 }
+// 28 Dec 2026: HIRING PICTURE (GCC company pages): roles by family, how long open, and how they hire.
+const HP_LEVELS = ["leadership", "senior", "mid", "entry"];
+const HP_AGE_ROWS = [
+  ["lt30", "Under 30 days", () => "Fresh."],
+  ["d30_60", "30 to 60 days", () => "Still open after a month. A fair reason to call."],
+  ["d60_365", "Over 60 days", () => "Open for two months or more. Ask what is holding it up."],
+  ["plus30", "More than 30 days", () => "The company's careers page gives no exact date for these."],
+  ["gt365", "Over a year", () => "May be standing ads that are always open. Not counted as hard to fill."],
+  ["seen", "No date given", a => { const s = Number(a.seen_max) || 0;
+    return `The careers page shows no posting date. ${s === 0 ? "First seen by us on the day we looked." : `Seen by us for ${s === 1 ? "1 day" : `${s} days`}.`}`; }]
+];
+const hpDayFmt = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) ? fmt(String(d), true) : "";
+function hpFamAgeHtml(a) {
+  if (!a || typeof a !== "object") return "";
+  const lt30 = Number(a.lt30) || 0, d30_60 = Number(a.d30_60) || 0, d60_365 = Number(a.d60_365) || 0;
+  const gt365 = Number(a.gt365) || 0, plus30 = Number(a.plus30) || 0, seen = Number(a.seen) || 0, seenMax = Number(a.seen_max) || 0;
+  const k = lt30 + d30_60 + d60_365, parts = [];
+  if (k > 0 && a.min != null) {
+    const mn = Number(a.min) || 0, mx = a.max != null ? (Number(a.max) || 0) : mn;
+    const dWord = n => n === 1 ? "1 day" : `${n} days`;
+    if (k === 1) parts.push(`<div>${dWord(mn)}</div>`);
+    else if (mn === mx) parts.push(`<div>${k} roles: ${dWord(mn)}</div>`);
+    else parts.push(`<div>${k} roles: ${mn} to ${mx} days</div>`);
+  }
+  if (gt365 > 0) parts.push(`<div class="hp-sub">${gt365 === 1 ? "1 open over a year, may be a standing ad" : `${gt365} open over a year, may be standing ads`}</div>`);
+  if (plus30 > 0) parts.push(`<div>${plus30} open more than 30 days<span class="hp-sub">the careers page gives no exact date</span></div>`);
+  if (seen > 0) parts.push(`<div>${seen} with no date given<span class="hp-sub">${seenMax === 0 ? "first seen by us on the day we looked" : `seen by us for ${seenMax === 1 ? "1 day" : `${seenMax} days`}`}</span></div>`);
+  return parts.join("");
+}
+function hpMainHtml(c, h, f) {
+  const day = hpDayFmt(h.read_day || f.read_day);
+  const fill = f.fill ? `<div class="hp-fill"><span class="hp-lab">CAN YOU FILL IT?</span><b>${esc(f.fill)}</b></div>` : "";
+  const fams = Array.isArray(f.families) ? f.families.filter(x => x && typeof x === "object") : [];
+  let famTbl = "";
+  if (fams.length) {
+    const maxN = fams.reduce((m, x) => Math.max(m, Number(x.n) || 0), 0);
+    const rows = fams.map(x => {
+      const n = Number(x.n) || 0, pct = maxN > 0 ? Math.max(0, Math.min(100, Math.round((n / maxN) * 100))) : 0;
+      const sk = x.sk ? String(x.sk).trim() : "";
+      const lv = x.lv && typeof x.lv === "object"
+        ? HP_LEVELS.map(k => { const v = Number(x.lv[k]) || 0; return v > 0 ? `<div>${v} ${esc(k)}</div>` : ""; }).join("") : "";
+      const xp = x.xp ? String(x.xp).trim() : "";
+      const noSay = xp && x.xp_n != null ? n - (Number(x.xp_n) || 0) : 0;
+      const xpCell = xp ? `${esc(xp)}${noSay > 0 ? `<span class="hp-sub">seen for ${n - noSay} of ${n}</span>` : ""}` : "Not seen yet";   // 28 Dec: a hand check found boards stating it where we hold none, so never "not stated"
+      return `<tr><td class="hp-n">${n}<i class="hp-bar" style="width:${pct}%"></i></td>`
+        + `<td><b>${esc(x.f || "")}</b>${sk ? `<span class="hp-sub">${esc(sk)}</span>` : ""}</td>`
+        + `<td>${lv}</td><td>${xpCell}</td><td class="hp-age">${hpFamAgeHtml(x.age)}</td></tr>`;
+    }).join("");
+    famTbl = `<div class="hp-wrap"><table class="hp-tbl"><thead><tr><th></th><th>Kind of role</th><th>Level</th><th>Experience asked</th><th>Open for</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  let ageTbl = "";
+  if (f.age && typeof f.age === "object") {
+    const aRows = HP_AGE_ROWS.map(([k, lab, fn]) => {
+      const n = Number(f.age[k]) || 0;
+      return n > 0 ? `<tr><td class="hp-n">${n}</td><td><b>${esc(lab)}</b></td><td>${esc(fn(f.age))}</td></tr>` : "";
+    }).join("");
+    if (aRows) ageTbl = `<div class="hp-subh">How long the roles have been open</div><div class="hp-wrap"><table class="hp-tbl"><thead><tr><th></th><th>Open for</th><th>What it tells you</th></tr></thead><tbody>${aRows}</tbody></table></div>`;
+  }
+  const detailN = Number(f.detail_n) || 0, totalN = Number(h.total) || 0;
+  const mail = esc("mailto:research@provenexa.com?subject=" + encodeURIComponent("Role link: " + c.name));
+  const note = `<p class="small hp-note">${day ? `Days are counted to ${esc(day)} from the date the company gave the role.` : "Days are counted from the date the company gave the role."} We keep the facts, not the job text. <a href="${mail}">Ask us for the link to any role</a>.${f.partial === true ? ` We could see the detail of ${detailN} of the ${totalN} roles.` : ""}</p>`;
+  return `<div class="csec hp-o1"><h5>Hiring picture</h5>${fill}${famTbl}${ageTbl}${note}</div>`;
+}
+function hpSideHtml(f) {
+  const rows = [["Where", "Own careers site"]];
+  const detailN = Number(f.detail_n) || 0;
+  if (f.terms && typeof f.terms === "object") {
+    const t = Object.entries(f.terms).map(([k, v]) => [k, Number(v) || 0]).filter(([, n]) => n > 0);
+    if (t.length) rows.push(["Terms", `${t.map(([k, n]) => `${esc(k)} ${n}`).join(" · ")}${detailN > 0 ? ` (of ${detailN} ${detailN === 1 ? "role" : "roles"})` : ""}`]);
+  }
+  if (f.modes && typeof f.modes === "object") {
+    const m = Object.entries(f.modes).map(([k, v]) => [k, Number(v) || 0]).filter(([, n]) => n > 0);
+    if (m.length) rows.push(["Work mode", m.map(([k, n]) => `${esc(k)} ${n}`).join(" · ")]);
+  }
+  if (Array.isArray(f.cities)) {
+    const cs = f.cities.filter(x => Array.isArray(x) && String(x[0] || "").trim() && (Number(x[1]) || 0) > 0);
+    if (cs.length) {
+      const top = cs.slice(0, 3).map(([nm, cnt]) => {
+        const s = String(nm || "").trim(), n = Number(cnt) || 0;
+        return /^india(\b|[^a-z])/i.test(s) ? `City not stated ${n}` : `${esc(s)} ${n}`;
+      }).join(" · ");
+      rows.push(["City", `${top}${cs.length > 3 ? ` · ${cs.length - 3} more` : ""}`]);
+    }
+  }
+  if (f.age && typeof f.age === "object") {
+    const lt30 = Number(f.age.lt30) || 0, gt365 = Number(f.age.gt365) || 0;
+    if (lt30 > 0) rows.push(["Pace", lt30 === 1 ? "1 new role in the last 30 days" : `${lt30} new roles in the last 30 days`]);
+    if (gt365 > 0) rows.push(["Open long", gt365 === 1 ? "1 role open over a year" : `${gt365} roles open over a year`]);
+  }
+  return `<div class="cbox hp-o2"><h5>How they hire</h5><dl class="hp-kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl></div>`;
+}
 function coPage(c) {
   const r = READS.get(c.name.toLowerCase());
   // 17 Nov 2026: the brief is built only from the company's own moves (the rows the loader kept in the tabs). For a company a
@@ -1762,7 +1884,13 @@ function coPage(c) {
   // QUICK VIEW: the checked line when it is not older than the latest move; otherwise what kind of move it is and where
   const qv = (r && r.qb && r.qb.qv && r.qb.day >= last.day) ? r.qb.qv
     : (fullB && fullB.h && fullB.wd && fullB.wd >= last.day) ? fullB.h : moveLine(last, c);
-  const quick = `<p class="hl">${esc(qv)}</p><p class="small">Latest move ${fmt(last.day, true)}, ${agoWords(last.day)}. ${ms.length > 1
+  // 28 Dec 2026: hiring picture (GCC only, when a recent row exists)
+  const h = c.category === "gcc" ? HIRING.get(c.name.toLowerCase()) : null;
+  const hf = h && h.facts && typeof h.facts === "object" ? h.facts : null;
+  const hDay = hf ? hpDayFmt(h.read_day || hf.read_day) : "";
+  const qvText = (hf && hf.qv) ? hf.qv : qv;
+  const hLead = hf ? `Seen on the company's own careers site${hDay ? `, ${esc(hDay)}` : ""}. The true number may be higher. ` : "";
+  const quick = `<p class="hl">${esc(qvText)}</p><p class="small">${hLead}Latest move ${fmt(last.day, true)}, ${agoWords(last.day)}. ${ms.length > 1
     ? `${ms.length} dated moves since ${fmt(first.day, true)}.` : "One dated move so far."}</p>`;
   // WHAT IT MEANS: the stage wording; then (quick brief) our view, what to watch for, what we don't know, one question
   const nx = (WATCH_NEXT[c.category] || {})[c.stage];
@@ -1816,11 +1944,13 @@ function coPage(c) {
         <div class="csec o1"><h5>Quick view</h5>${quick}</div>
         ${means ? `<div class="csec o2"><h5>What it means</h5><div class="cmeans">${means}</div></div>` : ""}
         ${brief}
+        ${hf ? hpMainHtml(c, h, hf) : ""}
         <div class="csec o5"><h5>Full account brief</h5>${full}</div>
       </div>
       <div class="cside">
         ${callBox(c, r, ms)}
         ${meetBox(c)}
+        ${hf ? hpSideHtml(hf) : ""}
         <div class="cbox o4"><h5>Dated moves</h5>${steps}</div>
         ${who ? `<div class="cbox o3"><h5>Who can act</h5>${who}</div>` : ""}
         <div class="cbox o6"><h5>Likely person</h5>${person}</div>
