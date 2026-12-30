@@ -366,6 +366,7 @@ details.fullb summary{cursor:pointer;font-weight:700;color:var(--acc)}
 .chc:not(.rec) .btn{background:var(--ink);color:var(--bg)}
 .chooser .btn[disabled]{opacity:.5;cursor:default}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.chc:hover{transform:translateY(-3px);box-shadow:0 4px 0 var(--acc)}}
+.chp[data-price="team"] strong{font-size:31px}.chp[data-price="team"] span{white-space:nowrap}.chteam{display:flex;margin-top:12px}.chteam button{flex:1;font:inherit;font-size:13px;font-weight:700;padding:8px 4px;min-height:36px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}.chteam button+button{border-left:0}.chteam button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}.chc .cha b{display:block;margin-top:4px;font-size:13px;color:var(--acc)}.chrate{font-size:13px;color:var(--body);margin-top:6px}   /* 29 Dec 2026: Team pays every 3 or 6 months, or yearly */
 .chbill{display:flex;align-items:center;margin:0 0 14px}.chbill button{font:inherit;font-size:14px;font-weight:700;padding:8px 16px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}.chbill button+button{border-left:0}.chbill button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}.chbill>span{margin-left:12px;font-size:13px;font-weight:700;color:var(--acc)}
 .chnote{margin:0;font-size:13px;color:var(--muted)}.chnote a{color:var(--muted)}
 .chmsg{margin:12px 0 0;font-size:14px;color:var(--ink)}.chmsg a{font-weight:700;color:var(--acc)}
@@ -696,22 +697,24 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
           <div class="chp" data-price="plus"><em>Rs</em><strong>1,999</strong><span>a month + GST</span></div>
           <div class="cha">Rs 2,358.82 a month in all</div>
           <div class="chn"><b>25</b> accounts, with same-day alerts</div>
-          <ul><li>Everything in Individual, for all of India in your category</li><li>The person likely to own the decision: name, role, public LinkedIn</li><li>Export to Excel or your CRM: coming in January</li></ul>
+          <ul><li>Everything in Individual, for all of India in your category</li><li>The person likely to own the decision: name, role, public LinkedIn</li><li>Export to Excel or your CRM: coming soon in January</li></ul>
           <button class="btn" type="button" data-upg="plus">Choose Plus</button>
         </div>
         <div class="chc">
           <div class="cht"><b>Team</b></div>
           <small>Small firm, up to 5 people</small>
-          <div class="chp" data-price="team"><em>Rs</em><strong>5,999</strong><span>a month + GST</span></div>
-          <div class="cha">Rs 7,078.82 a month in all</div>
+          <div class="chp" data-price="team"><em>Rs</em><strong>17,997</strong><span>for 3 months + GST</span></div>
+          <div class="cha">Rs 21,236.46 for 3 months in all</div>
+          <div class="chteam" role="group" aria-label="How often the team pays"><button type="button" data-tbill="quarterly" aria-pressed="true">3 months</button><button type="button" data-tbill="halfyearly" aria-pressed="false">6 months</button></div>
+          <div class="chrate" id="ch-rate">Rs 5,999 a month</div>
           <div class="chn"><b>50</b> accounts, with same-day alerts</div>
-          <ul><li>Everything in Plus</li><li>Up to 5 people: from January</li><li>One shared account list: coming in January</li></ul>
+          <ul><li>Everything in Plus</li><li>Coming soon in January: logins for up to 5 people, and one shared account list</li></ul>
           <button class="btn" type="button" data-upg="team">Choose Team</button>
         </div>
       </div>
-      <p class="chnote">You pay on Razorpay's own page, by UPI AutoPay, card or bank mandate. It renews every <span data-per>month</span>. Stop any time and keep it to the end of the <span data-per>month</span> you paid for. <a href="/pricing/?ref=members" target="_blank" rel="noopener">Compare the plans</a></p></div>
+      <p class="chnote">You pay on Razorpay's own page, by UPI AutoPay, card or bank mandate. It renews by itself. Stop any time and keep it to the end of the time you paid for. <a href="/pricing/?ref=members" target="_blank" rel="noopener">Compare the plans</a></p></div>
       <div class="ch2">
-        <div class="chsum"><b id="ub-plan"></b><div><span>A <span data-per>month</span></span><span id="ub-base"></span></div><div><span>GST 18%</span><span id="ub-tax"></span></div><div class="tot"><span>In all</span><span id="ub-tot"></span></div><p>Renews every <span data-per>month</span>. Stop any time.</p></div>
+        <div class="chsum"><b id="ub-plan"></b><div><span id="ub-per">A month</span><span id="ub-base"></span></div><div><span>GST 18%</span><span id="ub-tax"></span></div><div class="tot"><span>In all</span><span id="ub-tot"></span></div><p>Renews every <span id="ub-ren">month</span>. Stop any time.</p></div>
         <form class="ubill" id="ubill" novalidate>
           <label for="ub-name">Name on the invoice</label><input id="ub-name" maxlength="120" autocomplete="name">
           <label for="ub-state">Your state</label><select id="ub-state" autocomplete="off"><option value="">Pick your state</option><option value="35">Andaman and Nicobar Islands</option><option value="37">Andhra Pradesh</option><option value="12">Arunachal Pradesh</option><option value="18">Assam</option><option value="10">Bihar</option><option value="04">Chandigarh</option><option value="22">Chhattisgarh</option><option value="26">Dadra and Nagar Haveli and Daman and Diu</option><option value="07">Delhi</option><option value="30">Goa</option><option value="24">Gujarat</option><option value="06">Haryana</option><option value="02">Himachal Pradesh</option><option value="01">Jammu and Kashmir</option><option value="20">Jharkhand</option><option value="29">Karnataka</option><option value="32">Kerala</option><option value="38">Ladakh</option><option value="31">Lakshadweep</option><option value="23">Madhya Pradesh</option><option value="27">Maharashtra</option><option value="14">Manipur</option><option value="17">Meghalaya</option><option value="15">Mizoram</option><option value="13">Nagaland</option><option value="21">Odisha</option><option value="34">Puducherry</option><option value="03">Punjab</option><option value="08">Rajasthan</option><option value="11">Sikkim</option><option value="33">Tamil Nadu</option><option value="36">Telangana</option><option value="16">Tripura</option><option value="09">Uttar Pradesh</option><option value="05">Uttarakhand</option><option value="19">West Bengal</option></select>
@@ -2434,7 +2437,9 @@ function noteSource() {
 // OPEN to every free member since 22 Dec 2026 (Sumit: "Push it"). To hide the box again: const PAY_OPEN = false.
 const PAY_OPEN = true;
 const PLAN_PRICES = {   // name, price, GST 18%, in all. 24 Dec 2026: yearly beside monthly (same figures as the pricing page)
-  monthly: {individual: ["Individual", "999", "179.82", "1,178.82"], plus: ["Plus", "1,999", "359.82", "2,358.82"], team: ["Team", "5,999", "1,079.82", "7,078.82"]},
+  monthly: {individual: ["Individual", "999", "179.82", "1,178.82"], plus: ["Plus", "1,999", "359.82", "2,358.82"], team: ["Team", "5,999", "1,079.82", "7,078.82"]},   // Team monthly: not offered till 31 March 2027 (Sumit, 29 Dec 2026)
+  quarterly: {team: ["Team", "17,997", "3,239.46", "21,236.46"]},
+  halfyearly: {team: ["Team", "35,994", "6,478.92", "42,472.92"]},
   yearly: {individual: ["Individual", "9,999", "1,799.82", "11,798.82"], plus: ["Plus", "19,999", "3,599.82", "23,598.82"], team: ["Team", "59,999", "10,799.82", "70,798.82"]}};
 const PAID_PLANS = ["individual", "plus", "team"];
 const RZP_URL = /^https:\/\/(rzp\.io|api\.razorpay\.com|pages\.razorpay\.com)\//;
@@ -2442,18 +2447,28 @@ let upgTimer = null, upgStarted = false, chBack = null;
 var upgUntil = 0;   // var: read before this line has run
 let billing = "monthly";   // /members/?pay=yearly (the pricing page's yearly buttons) opens the plans on Yearly, also after signing in
 try { if (new URLSearchParams(location.search).get("pay") === "yearly") sessionStorage.setItem("pay", "yearly"); if (sessionStorage.getItem("pay") === "yearly") billing = "yearly"; } catch (e) {}
-const per = () => billing === "yearly" ? "year" : "month";
+const TEAM_BILL = ["quarterly", "halfyearly", "yearly"], TEAM_RATE = {quarterly: "Rs 5,999 a month", halfyearly: "1 month free: you get 7 months"};
+let teamBilling = billing === "yearly" ? "yearly" : "quarterly";
+const billFor = p => p === "team" ? teamBilling : billing;
+const PER = {monthly: "month", quarterly: "3 months", halfyearly: "6 months", yearly: "year"};
+const perWords = b => b === "monthly" || b === "yearly" ? `a ${PER[b]}` : `for ${PER[b]}`;
 const planName = p => PLAN_PRICES.monthly[p] ? PLAN_PRICES.monthly[p][0] : p;
-const planWords = p => PLAN_PRICES[billing][p] ? `${planName(p)} (Rs ${PLAN_PRICES[billing][p][3]} a ${per()} in all)` : p;
+const planWords = p => { const b = billFor(p), v = PLAN_PRICES[b][p]; return v ? `${v[0]} (Rs ${v[3]} ${perWords(b)} in all)` : p; };
 function setBilling(b) {
   billing = b === "yearly" ? "yearly" : "monthly";
   try { sessionStorage.setItem("pay", billing); } catch (e) {}
   document.querySelectorAll("[data-bill]").forEach(x => x.setAttribute("aria-pressed", x.dataset.bill === billing));
-  document.querySelectorAll("[data-per]").forEach(x => x.textContent = per());
-  document.querySelectorAll("[data-price]").forEach(x => { const v = PLAN_PRICES[billing][x.dataset.price];
-    x.querySelector("strong").textContent = v[1]; x.querySelector("span").textContent = `a ${per()} + GST`; x.nextElementSibling.textContent = `Rs ${v[3]} a ${per()} in all`; });
+  setTeamBilling(billing === "yearly" ? "yearly" : "quarterly");
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-bill]"); if (b) setBilling(b.dataset.bill); });
+function setTeamBilling(b) {   // the Team card has its own choice: 3 months or 6 months; a year comes from the switch at the top
+  teamBilling = TEAM_BILL.includes(b) ? b : "quarterly";
+  document.querySelectorAll("[data-tbill]").forEach(x => x.setAttribute("aria-pressed", x.dataset.tbill === teamBilling));
+  $("ch-rate").textContent = TEAM_RATE[teamBilling] || "";
+  document.querySelectorAll(".chteam, #ch-rate").forEach(x => x.classList.toggle("hide", teamBilling === "yearly"));   // yearly is picked at the top
+  document.querySelectorAll("[data-price]").forEach(x => { const p = x.dataset.price, b = billFor(p), v = PLAN_PRICES[b][p];
+    x.querySelector("strong").textContent = v[1]; x.querySelector("span").textContent = `${perWords(b)} + GST`; x.nextElementSibling.innerHTML = `Rs ${v[3]} ${perWords(b)} in all` + (b === "yearly" ? "<b>2 months free: pay for 10, get 12</b>" : ""); });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-bill]"); if (b) setBilling(b.dataset.bill); const t = e.target.closest("[data-tbill]"); if (t) setTeamBilling(t.dataset.tbill); });
 setBilling(billing);
 const addDaysIso = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 // the Your plan box: name, accounts used, renews or ends, one button
@@ -2537,7 +2552,8 @@ let ubPlan = "";
 function ubShow(plan) {
   ubPlan = plan; chStep(plan ? 2 : 1);
   if (!plan) return;
-  const [name, base, tax, tot] = PLAN_PRICES[billing][plan];
+  const b = billFor(plan), [name, base, tax, tot] = PLAN_PRICES[b][plan];
+  $("ub-per").textContent = b === "monthly" || b === "yearly" ? `A ${PER[b]}` : b === "halfyearly" ? "6 months + 1 free" : `For ${PER[b]}`; $("ub-ren").textContent = b === "halfyearly" ? "7 months" : PER[b];   // 6 months paid + 1 free = Razorpay charges every 7 months
   $("ub-plan").textContent = `${name} plan`; $("ub-base").textContent = `Rs ${base}`; $("ub-tax").textContent = `Rs ${tax}`; $("ub-tot").textContent = `Rs ${tot}`;
   if (!$("ub-name").value) $("ub-name").value = (member && member.full_name) || "";
   $($("ub-name").value ? "ub-state" : "ub-name").focus();
@@ -2563,7 +2579,7 @@ async function upgAsk(plan, bill) {
   upgButtons(false); $("ch-msg").textContent = "Opening Razorpay's payment page...";
   let url = "", err = "";
   try {
-    const {data, error} = await sb.functions.invoke("make-pay-link", {body: {plan, billing, bill}});
+    const {data, error} = await sb.functions.invoke("make-pay-link", {body: {plan, billing: billFor(plan), bill}});
     if (error) {
       try { err = (await error.context.json()).error || ""; } catch (e) {}
       err = err || "We could not open the payment page. Please try again, or write to research@provenexa.com.";
@@ -2572,7 +2588,7 @@ async function upgAsk(plan, bill) {
   } catch (e) { err = "No connection. Please try again."; }
   upgButtons(true);
   if (!url) { if (w) w.close(); $("ch-msg").textContent = err; return; }
-  track("upgrade_link", null, {plan, billing});
+  track("upgrade_link", null, {plan, billing: billFor(plan)});
   if (w) w.location.href = url;
   upgWait(url, plan);
   upgUntil = Date.now() + 20 * 60e3;

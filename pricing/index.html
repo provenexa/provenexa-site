@@ -45,6 +45,8 @@ nav a.on{color:var(--ink);font-weight:700}
 .seg button{border:0;background:transparent;color:var(--ink);padding:10px 18px;font:700 14px inherit;font-family:inherit;cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .save{font-size:14px;font-weight:700;color:var(--acc)}
+.yrule{font-size:14px;color:var(--muted);margin:10px 0 18px}
+.plan .cta .tnote{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.45}
 .plans{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:auto auto 1fr auto;border:1px solid var(--line);background:var(--card)}
 .plan{display:grid;grid-row:span 4;grid-template-rows:subgrid;border-right:1px solid var(--line);position:relative}
 .plan:last-child{border-right:0}
@@ -181,6 +183,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
     </div>
     <span class="save">Yearly: 2 months free</span>
   </div>
+  <p class="yrule" id="yrule" hidden>Try it free before you pay. We do not refund a plan once it is paid. Cancel any time, and it runs to the end of the year you paid for.</p>
 
   <div class="plans">
     <div class="plan">
@@ -209,7 +212,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
         <li>Full account brief on request</li>
         <li>Same-day alerts when your accounts move</li>
       </ul>
-      <div class="accts"><b>10 accounts</b><div><span>Extra account</span><span>Rs 69</span></div><div><span>Swaps a month</span><span>2</span></div></div>
+      <div class="accts"><b>10 accounts</b><div><span>Extra account</span><span>Rs 69 a month + GST</span></div><div><span>Swaps a month</span><span>2</span></div></div>
     </div>
     <div class="plan pop">
       <span class="badge">Most popular</span>
@@ -222,23 +225,24 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
         <li class="lead">Everything in Individual, plus</li>
         <li>All of India in your category</li>
         <li>The person likely to own the decision: name, role, public LinkedIn</li>
-        <li>Export to Excel or your CRM: coming in January</li>
+        <li>Export to Excel or your CRM: coming soon in January</li>
       </ul>
-      <div class="accts"><b>25 accounts</b><div><span>Extra account</span><span>Rs 49</span></div><div><span>Swaps a month</span><span>5</span></div></div>
+      <div class="accts"><b>25 accounts</b><div><span>Extra account</span><span>Rs 49 a month + GST</span></div><div><span>Swaps a month</span><span>5</span></div></div>
     </div>
     <div class="plan">
       <div class="head"><div class="tag">Small firm</div><h2>Team</h2>
         <div class="price" data-m="Rs 5,999" data-y="Rs 59,999">Rs 5,999 <small data-m="/ month" data-y="/ year">/ month</small></div>
-        <div class="gst" data-m="+ 18% GST: Rs 7,078.82 in all" data-y="+ 18% GST: Rs 70,798.82 in all">+ 18% GST: Rs 7,078.82 in all</div>
-        <div class="bill" data-mlink="up to 5 people · " data-m="" data-y="up to 5 people · Rs 5,000 a month, billed yearly">up to 5 people · <a class="yv" href="#yearly">Best value: pay yearly, 2 months free &rsaquo;</a></div></div>
-      <div class="cta"><a class="btn" href="mailto:research@provenexa.com?subject=7-day%20trial%20-%20Team%20plan" data-yhref="mailto:research@provenexa.com?subject=7-day%20trial%20-%20Team%20plan%2C%20yearly">Start a 7-day trial</a></div>
+        <div class="gst" data-m="Every 3 months: Rs 21,236.46 with GST" data-y="+ 18% GST: Rs 70,798.82 in all">Every 3 months: Rs 21,236.46 with GST</div>
+        <div class="bill" data-mlink="6 months + 1 free: Rs 42,472.92 with GST. " data-m="" data-y="Rs 5,000 a month, billed yearly">6 months + 1 free: Rs 42,472.92 with GST. <a class="yv" href="#yearly">Best value: pay yearly, 2 months free &rsaquo;</a></div></div>
+      <div class="cta"><a class="btn" href="mailto:research@provenexa.com?subject=7-day%20trial%20-%20Team%20plan" data-yhref="mailto:research@provenexa.com?subject=7-day%20trial%20-%20Team%20plan%2C%20yearly">Ask for a company trial</a><p class="tnote">7 days free, on 3 accounts you choose. Ready to buy? <a href="../members/">Sign in to upgrade</a>.</p></div>
       <ul>
-        <li class="lead">Plus, for up to 5 people</li>
-        <li>One shared account list: coming in January</li>
-        <li>See who in the team watches what: coming in January</li>
-        <li>A monthly look at what moved: coming in January</li>
+        <li class="lead">Everything in Plus, and</li>
+        <li>50 accounts, with same-day alerts</li>
+        <li class="lead soon">Coming soon in January</li>
+        <li>Logins for up to 5 people</li>
+        <li>One shared account list, who in the team watches what, and a monthly look at what moved</li>
       </ul>
-      <div class="accts"><b>50 accounts</b><div><span>Extra account</span><span>Rs 29</span></div><div><span>Swaps a month</span><span>20</span></div></div>
+      <div class="accts"><b>50 accounts</b><div><span>Extra account</span><span>Rs 29 a month + GST</span></div><div><span>Swaps a month</span><span>20</span></div></div>
     </div>
   </div>
   <div class="large">
@@ -264,7 +268,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
         <tr><td>Full account brief, written for you on request</td><td>&ndash;</td><td>On request, Rs 299 each (GST included)</td><td>On request, Rs 299 each (GST included)</td><td>On request, Rs 299 each (GST included)</td></tr>
         <tr><td>Search any company</td><td>Stage and last move</td><td class="y">Full record</td><td class="y">Full record</td><td class="y">Full record</td></tr>
         <tr class="grp"><td colspan="5">Your accounts</td></tr>
-        <tr><td>Accounts included</td><td>3</td><td>10</td><td>25</td><td>50, shared from January</td></tr>
+        <tr><td>Accounts included</td><td>3</td><td>10</td><td>25</td><td>50 (shared list coming soon in January)</td></tr>
         <tr><td>Extra accounts (packs of 5)</td><td class="n">Upgrade</td><td>Rs 69 each + GST</td><td>Rs 49 each + GST</td><td>Rs 29 each + GST</td></tr>
         <tr><td>Swaps a month</td><td>1</td><td>2</td><td>5</td><td>20</td></tr>
         <tr><td>Alerts when your accounts move</td><td class="y">Same day</td><td class="y">Same day</td><td class="y">Same day</td><td class="y">Same day</td></tr>
@@ -272,8 +276,8 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
         <tr><td>Person likely to own the decision (name, role, public LinkedIn)</td><td class="n">–</td><td class="n">Role only</td><td class="y">Yes</td><td class="y">Yes</td></tr>
         <tr><td>Call brief, before you call an account (why now, a line to say, one thing to ask)</td><td class="n">–</td><td class="y">Accounts you follow</td><td class="y">Accounts you follow</td><td class="y">Accounts you follow</td></tr>
         <tr><td>Meeting brief, before you meet an account (one page: what happened, three questions to ask, what they will ask you)</td><td class="n">–</td><td class="y">Accounts you follow</td><td class="y">Accounts you follow</td><td class="y">Accounts you follow</td></tr>
-        <tr><td>Export to Excel or CRM</td><td class="n">–</td><td class="n">–</td><td class="n">Coming in January</td><td class="n">Coming in January</td></tr>
-        <tr><td>People on the plan</td><td>1</td><td>1</td><td>1</td><td>Up to 5 (from January)</td></tr>
+        <tr><td>Export to Excel or CRM</td><td class="n">–</td><td class="n">–</td><td class="n">Coming soon in January</td><td class="n">Coming soon in January</td></tr>
+        <tr><td>People on the plan</td><td>1</td><td>1</td><td>1</td><td>Up to 5 (coming soon in January)</td></tr>
         <tr><td>Weekly Next Moves mail</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       </tbody>
     </table></div>
@@ -281,7 +285,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
 
   <section class="block">
     <h2>Add more accounts as you grow</h2>
-    <p class="sub">Stay on the plan you like and add accounts in packs of 5, billed with your plan each month. Bigger plans pay less per account.</p>
+    <p class="sub">Stay on the plan you like and add accounts in packs of 5. Prices are per month, before GST. On a monthly plan, they are billed with your plan. On a yearly plan, or on the Team plan, write to research@provenexa.com and we set them up. Bigger plans pay less per account.</p>
     <div class="addons">
       <div><b>Individual</b><div class="p">Rs 345 <small>/ 5 accounts a month</small></div>Rs 69 an account</div>
       <div><b>Plus</b><div class="p">Rs 245 <small>/ 5 accounts a month</small></div>Rs 49 an account</div>
@@ -299,9 +303,9 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
       <details><summary>What are the call brief and the meeting brief?</summary><p>Two different things, both on the paid plans. The <b>call brief</b> is for a phone call: why now, a line to open with, and one thing to ask. It is short enough to read just before you dial. Press <b>Prepare my call</b> on any account you follow. It is built from that account's brief. No brief yet? Ask us, and we write one within one working day. The <b>meeting brief</b> is one page to take into a meeting, to print or to send to your WhatsApp. It says what has happened there and what it means. It gives three questions to ask, and the question they are likely to ask you. Press <b>Prepare my meeting</b> on an account you follow. No page there yet? Ask us, and we write one within one working day. Other members never see which accounts you prepare for.</p></details>
       <details><summary>Do you show phone numbers or emails?</summary><p>No. On Plus and Team we show the person likely to own the decision: name, role and their public LinkedIn profile. Please check before you call. The profile link works with the contact tool you already use.</p></details>
       <details><summary>Can I change my accounts?</summary><p>Yes, within your monthly swaps. A newly added account stays at least 30 days. Your list is yours: we don't ask for it and we don't share it.</p></details>
-      <details><summary>Can I try the paid features first?</summary><p>Yes. Every new member can use everything for 5 days, once. Companies can ask for a 7-day trial on 3 accounts of their choice. Write to research@provenexa.com after you sign up, and we switch them on.</p></details>
+      <details><summary>Can I try the paid features first?</summary><p>Yes, in two ways. On your own: every new member gets everything free for 5 days, once. No payment needed, and it ends by itself. As a company: ask for a free 7-day trial on 3 accounts you choose. Sign up first, then write to research@provenexa.com and we switch it on.</p></details>
       <details><summary>What are founding member prices?</summary><p>The prices on this page are for everyone who joins by 31 March 2027. You keep them for 12 months from the day you start, even if prices go up later.</p></details>
-      <details><summary>How do I pay, and is GST extra?</summary><p>Plan prices are before GST. The full account brief is Rs 299 with GST included. Monthly or yearly. Yearly gives you 2 months free. You can stop any time and keep access until the end of the period you paid for. The full brief is paid online, from the company's page in Next Moves. Monthly and yearly plans are paid online, from your members page. Company trials are set up by email.</p></details>
+      <details><summary>How do I pay, and is GST extra?</summary><p>Plan prices are before 18% GST. Each plan also shows the full amount with GST. You pay online from your members page. Individual and Plus: by the month or by the year. Team: every 3 months, every 6 months (with 1 month free, so 7 months in all) or by the year. Plans renew by themselves until you cancel. Try it free before you pay, because we don't refund the time you have paid for. Cancel any time: your plan runs to the end of that time, and you are not charged again. A full account brief is Rs 299, GST included, paid from the company's page.</p></details>
     </div>
   </section>
 </div>
@@ -378,7 +382,7 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
     else if(!y&&el.dataset.mlink!==undefined){el.innerHTML=el.dataset.mlink+'<a class="yv" href="#yearly">Best value: pay yearly, 2 months free &rsaquo;</a>'}   // 22 Nov 2026
     else{el.textContent=v}
   });
-  // 24 Dec 2026: yearly plans are taken by email for now
+  document.getElementById('yrule').hidden=!y;
   document.querySelectorAll('[data-yhref]').forEach(el=>{
     const d=el.dataset;d.mhref=d.mhref||el.getAttribute('href');d.mtext=d.mtext||el.textContent;
     el.setAttribute('href',y?d.yhref:d.mhref);el.textContent=y?(d.ytext||d.mtext):d.mtext;
