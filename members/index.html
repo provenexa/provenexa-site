@@ -1445,7 +1445,8 @@ function qbDontKnow(c, ms, hasPerson) {
   if (g === "gcc" && ["registered", "announced"].includes(st)) out.push("When India hiring starts.");
   // 28 Dec 2026 (Sumit): beside roles seen on its own careers site, "in-house or through a partner" read as a contradiction
   const ownAds = g === "gcc" && (HIRING.has(String(c.name || "").toLowerCase()) || /\bown careers (site|page)\b/i.test(facts));
-  out.push(g === "gcc" ? (ownAds ? "Whether it also uses outside hiring partners." : "Whether hiring runs in-house or through a partner.") : "Whether shop-floor hiring is direct or through local vendors.");
+  const viaH = ((HIRING.get(String(c.name || "").toLowerCase()) || {}).facts || {}).via;
+  out.push(g === "gcc" ? (viaH ? "Whether it also uses other hiring partners." : ownAds ? "Whether it also uses outside hiring partners." : "Whether hiring runs in-house or through a partner.") : "Whether shop-floor hiring is direct or through local vendors.");
   if (!hasPerson) out.push("Who runs hiring for this site.");
   return out.slice(0, 4);
 }
@@ -1825,12 +1826,12 @@ function hpMainHtml(c, h, f) {
       const xpCell = xp ? `${esc(xp)}${noSay > 0 ? `<span class="hp-sub">seen for ${n - noSay} of ${n}</span>` : ""}` : "Not seen yet";   // 28 Dec: a hand check found boards stating it where we hold none, so never "not stated"
       return `<tr><td class="hp-n">${n}<i class="hp-bar" style="width:${pct}%"></i></td>`
         + `<td><b>${esc(x.f || "")}</b>${sk ? `<span class="hp-sub">${esc(sk)}</span>` : ""}</td>`
-        + `<td>${lv}</td><td>${xpCell}</td><td class="hp-age">${hpFamAgeHtml(x.age)}</td></tr>`;
+        + `<td>${lv}</td>${f.via ? "" : `<td>${xpCell}</td><td class="hp-age">${hpFamAgeHtml(x.age)}</td>`}</tr>`;
     }).join("");
-    famTbl = `<div class="hp-wrap"><table class="hp-tbl"><thead><tr><th></th><th>Kind of role</th><th>Level</th><th>Experience asked</th><th>Open for</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    famTbl = `<div class="hp-wrap"><table class="hp-tbl"><thead><tr><th></th><th>Kind of role</th><th>Level</th>${f.via ? "" : "<th>Experience asked</th><th>Open for</th>"}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   let ageTbl = "";
-  if (f.age && typeof f.age === "object") {
+  if (!f.via && f.age && typeof f.age === "object") {   // a set-up partner's site gives neither dates nor experience in its list
     const aRows = HP_AGE_ROWS.map(([k, lab, fn]) => {
       const n = Number(f.age[k]) || 0;
       return n > 0 ? `<tr><td class="hp-n">${n}</td><td><b>${esc(lab)}</b></td><td>${esc(fn(f.age))}</td></tr>` : "";
@@ -1839,11 +1840,12 @@ function hpMainHtml(c, h, f) {
   }
   const detailN = Number(f.detail_n) || 0, totalN = Number(h.total) || 0;
   const mail = esc("mailto:research@provenexa.com?subject=" + encodeURIComponent("Role link: " + c.name));
-  const note = `<p class="small hp-note">${day ? `Days are counted to ${esc(day)} from the date the company gave the role.` : "Days are counted from the date the company gave the role."} We keep the facts, not the job text. <a href="${mail}">Ask us for the link to any role</a>.${f.partial === true ? ` We could see the detail of ${detailN} of the ${totalN} roles.` : ""}</p>`;
+  const note = `<p class="small hp-note">${f.via ? "That site gives no posting dates." : day ? `Days are counted to ${esc(day)} from the date the company gave the role.` : "Days are counted from the date the company gave the role."} We keep the facts, not the job text. <a href="${mail}">Ask us for the link to any role</a>.${f.partial === true ? ` We could see the detail of ${detailN} of the ${totalN} roles.` : ""}</p>`;
   return `<div class="csec hp-o1"><h5>Hiring picture</h5>${fill}${famTbl}${ageTbl}${note}</div>`;
 }
+const f_via = f => f && f.via ? "its set-up partner's hiring site" : "the company's own careers site";
 function hpSideHtml(f) {
-  const rows = [["Where", "Own careers site"]];
+  const rows = [["Where", f.via ? "Its set-up partner's hiring site" : "Own careers site"]];   // 31 Dec 2026: Costco, CIBC
   const detailN = Number(f.detail_n) || 0;
   if (f.terms && typeof f.terms === "object") {
     const t = Object.entries(f.terms).map(([k, v]) => [k, Number(v) || 0]).filter(([, n]) => n > 0);
@@ -1892,7 +1894,7 @@ function coPage(c) {
   const hf = h && h.facts && typeof h.facts === "object" ? h.facts : null;
   const hDay = hf ? hpDayFmt(h.read_day || hf.read_day) : "";
   const qvText = (hf && hf.qv) ? hf.qv : qv;
-  const hLead = hf ? `Seen on the company's own careers site${hDay ? `, ${esc(hDay)}` : ""}. The true number may be higher. ` : "";
+  const hLead = hf ? `Seen on ${f_via(hf)}${hDay ? `, ${esc(hDay)}` : ""}. The true number may be higher. ` : "";
   const quick = `<p class="hl">${esc(qvText)}</p><p class="small">${hLead}Latest move ${fmt(last.day, true)}, ${agoWords(last.day)}. ${ms.length > 1
     ? `${ms.length} dated moves since ${fmt(first.day, true)}.` : "One dated move so far."}</p>`;
   // WHAT IT MEANS: the stage wording; then (quick brief) our view, what to watch for, what we don't know, one question
