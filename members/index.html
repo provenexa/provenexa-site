@@ -252,13 +252,15 @@ button.tile{font:inherit;font-weight:400;text-align:left;cursor:pointer;color:in
 /* 31 Dec 2026 (Sumit: "right side will get very crowded"): place and registered name open under the company name */
 .chead>div{min-width:0;max-width:100%}
 .chead:has(.plc){align-items:flex-start}
+/* 31 Dec 2026: with an address block the Follow button stays top right and the block uses the full width */
+@media (min-width:761px){.chead:has(.plc){position:relative}.chead:has(.plc)>div:first-child{width:100%}.chead:has(.plc)>:nth-child(2){position:absolute;top:16px;right:0;max-width:270px;flex-wrap:wrap;justify-content:flex-end;text-align:right}.chead:has(.plc) h1,.chead:has(.plc) .cmeta{padding-right:290px}}
 .plc{margin-top:8px;font-size:14px;color:var(--body)}
 .plc summary{cursor:pointer;font-weight:700;color:var(--acc);width:max-content;max-width:100%}
 .plc h6{font:700 13px var(--sans);color:var(--muted);margin:0 0 6px}
-.plc-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px 40px;padding-top:12px}
+.plc-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,190px);gap:10px 40px;padding-top:12px}.plc-s{text-align:right}
 .plc p{margin:0 0 9px;line-height:1.45;overflow-wrap:break-word}.plc b{color:var(--ink)}
 .plc small{display:block;font-size:13px;color:var(--muted)}.plc .num{font:12.5px var(--mono);color:var(--muted)}
-@media (max-width:760px){.plc-g{grid-template-columns:1fr}}
+@media (max-width:760px){.plc-g{grid-template-columns:1fr}.plc-s{text-align:left}}
 .csec{margin-bottom:28px}
 .cmain p{font-size:17px;line-height:1.6;margin:0 0 10px;max-width:38em}
 .cmain p.hl{font-size:clamp(21px,2.2vw,26px);line-height:1.25;font-weight:800;color:var(--ink);letter-spacing:-.015em;max-width:26em}
@@ -2009,8 +2011,8 @@ function placeHtml(pl) {
   const p = pl.places, n = pl.names, bits = x => [x.b, x.a === "planned" ? "" : x.a].filter(Boolean).join(", ");
   return `<details class="plc"><summary>${p.length > 1 ? "Addresses" : "Address"} and registered name${n.length > 1 ? "s" : ""}</summary>
     <div class="plc-g"><div><h6>Where (places checked so far)</h6>${p.map(x => `<p><b>${esc(x.c)}${bits(x) ? ":" : ""}</b> ${esc(bits(x))}${x.n ? `<small>${esc(x.n)}</small>` : ""}</p>`).join("")}</div>
-    <div><h6>Registered in India as</h6>${n.map(x => `<p>${esc(x.n)}<br><span class="num">${esc(x.id)}</span></p>`).join("")}</div></div>
-    <small>${esc(pl.src || "Public records")}, checked ${fmt(pl.day, true)}.</small></details>`;
+    <div><h6>Registered in India as</h6>${n.map(x => `<p>${esc(x.n)}<br><span class="num">${esc(x.id)}</span></p>`).join("")}</div>
+    <small class="plc-s">${esc(pl.src || "Public records")},<br>checked ${fmt(pl.day, true)}.</small></div></details>`;
 }
 const coMissing = name => `<button class="back" type="button" data-back>← Back to the list</button>
   <div class="chead"><div><h1>${esc(name)}</h1></div></div>
