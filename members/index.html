@@ -606,7 +606,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
     <input id="q" type="search" placeholder="Find a company or city" autocomplete="off">
     <button class="ghost fxbtn" id="b-fx" type="button" aria-expanded="false">Filters: stage and city</button>
     <div class="fx" id="fx">
-      <h3 id="h-tier" class="hide">Size and pace</h3><div class="filters" id="f-tier"></div>
+      <h3 id="h-tier" class="hide">Whose centre</h3><div class="filters" id="f-tier"></div>
       <h3>Stage <button type="button" class="qmark" id="b-gloss">what do these mean?</button></h3><div class="filters" id="f-stage"></div>
       <h3>Region</h3><div class="filters" id="f-city"></div>
     </div>
@@ -807,7 +807,7 @@ const FREE_OPEN_MONTH = 3;   // Sumit, 30 Nov: "keep 3"
 // Plans that see both lanes without the both-lanes add-on: our own logins, company pilots and the 5-day free login.
 const BOTH_PLANS = ["staff", "pilot", "trial"];
 const LANE = {gcc: "New India centres", plant: "Plants and factories"};
-const LANE_SUB = {gcc: "Global companies setting up teams here", plant: "New plants, expansions, first hiring"};
+const LANE_SUB = {gcc: "Global companies, and IT and services firms, opening offices here", plant: "New plants, expansions, first hiring"};
 const PLAN_NAMES = {free: "Free plan", trial: "5-day free login", individual: "Individual plan", plus: "Plus plan", team: "Team plan", pilot: "Pilot", staff: "Provenexa staff"};
 const ALL_INDIA = ["trial", "pilot", "plus", "team", "staff"];   // 29 Oct: pilots see all India (big firms see the best we have)
 // a plan with an end date counts as Free from the day after it (India time); the database enforces the same rule
@@ -823,7 +823,7 @@ const PICK = {openg: c => ["opened", "growing"].includes(c.rowStage),
   mineweek: c => c.yours && c.latest >= daysAgo(7)};
 const PICKL = {openg: "Opened their centre", started30: "Started in the last 30 days", orders30: "Won an order in the last 30 days", mineweek: "My accounts that moved this week"};
 const CATS = {
-  gcc: {h1: s => `New India centres in ${s}`, lede: "Global companies setting up teams in India (GCCs, global capability centres), from their first quiet steps. Newest moves first.",
+  gcc: {h1: s => `New India centres in ${s}`, lede: "New offices and teams: global companies' own centres (GCCs), Indian companies' own, and IT and services firms. Newest moves first.",
         ladh: "Where each centre stands", noun: "centres", estn: "established centre",
         st: [["registered", "Set up, not hiring yet"], ["quiet", "Hiring quietly"], ["announced", "Announced"], ["opened", "Opened"], ["growing", "Growing"], ["handover", "Changing hands"], ["park", "Space for centres"]],
         tiles: L => [[L.filter(x => x.rowStage === "quiet").length, "hiring quietly", "stage:quiet"],
@@ -902,7 +902,9 @@ let HIRING = new Map();
 let view = {tier: "", stage: "", city: "", q: "", shown: 30, open: null, allIndiaState: "", pick: "", onlyMine: false, onlyNew: false};
 function clearFilters() { Object.assign(view, {tier: "", stage: "", city: "", q: "", pick: "", onlyMine: false, onlyNew: false, shown: 30}); $("q").value = ""; }
 // 1 Nov 2026 (Sumit): four groups by size and pace (set nightly by the loader); group 4 folded but every name shown
-const TIERS = [["1", "Big companies moving fast"], ["2", "Big companies, slower"], ["3", "Smaller companies, big moves"], ["4", "Also watching"]];
+// 31 Dec 2026 (Sumit: "Plants and offices make it too general"): on the centres tab each company says who the work is for.
+const TIERS = [["5", "Global centres"], ["6", "Indian companies' own"], ["7", "IT and services firms"]];
+const KIND1 = {"6": "Indian company's own centre", "7": "IT and services firm"};   // global is the usual case, so its row stays plain
 
 function say(id, text, kind) { const m = $(id); m.textContent = text || ""; m.className = "msg" + (kind ? " " + kind : ""); }
 function show(id) {
@@ -1131,14 +1133,14 @@ async function loadAll() {
   for (const r of rows) {
     const k = r.company.toLowerCase();
     if (!by.has(k)) by.set(k, {name: r.company, category: r.category, stage: r.stage, rowStage: r.row_stage || r.stage, city: r.city, state: r.state, tier: r.tier ? String(r.tier) : "", latest: r.day, moves: []});
-    else if (!by.get(k).category && r.category) Object.assign(by.get(k), {category: r.category, stage: r.stage, rowStage: r.row_stage || r.stage, city: r.city, state: r.state});   // 17 Nov 2026
+    else if (!by.get(k).category && r.category) Object.assign(by.get(k), {category: r.category, tier: r.tier ? String(r.tier) : "", stage: r.stage, rowStage: r.row_stage || r.stage, city: r.city, state: r.state});   // 17 Nov 2026
     by.get(k).moves.push(r);
   }
   // 24 Dec 2026 (Sumit: "Yes, prepare it"): a followed company can have moves on more than one tab. It takes the tab that
   // is open if it has a move there, else the other tab, and only then a hidden one. Before, its newest move decided alone.
   for (const c of by.values()) {
     const tabbed = c.moves.filter(m => m.category), r = tabbed.find(m => m.category === member.category) || tabbed.find(m => LANE[m.category]);
-    if (r && r.category !== c.category) Object.assign(c, {category: r.category, stage: r.stage, rowStage: r.row_stage || r.stage, city: r.city, state: r.state});
+    if (r && r.category !== c.category) Object.assign(c, {category: r.category, tier: r.tier ? String(r.tier) : "", stage: r.stage, rowStage: r.row_stage || r.stage, city: r.city, state: r.state});
   }
   READS = new Map();
   { const {data: rd} = await pReads; for (const r of rd || []) READS.set(r.company.toLowerCase(), r.read); }
@@ -1147,6 +1149,9 @@ async function loadAll() {
   { const {data: hr, error: he} = (await pHiring) || {};
     if (!he && Array.isArray(hr)) for (const r of hr) { const k = r && r.company ? String(r.company).toLowerCase() : ""; if (k && !HIRING.has(k)) HIRING.set(k, r); } }
   const mineSet = new Set(mine.map(a => a.company.toLowerCase()));
+  // 31 Dec 2026: a company on both tabs shows, on each tab, its newest move OF THAT TAB (Tata Power's power project stood under Centres)
+  for (const c of by.values()) { const f = c.moves[0]; c.tm = f;
+    if (f.category && f.category !== c.category && !mineSet.has(c.name.toLowerCase())) { c.tm = c.moves.find(m => m.category === c.category) || f; c.latest = c.tm.day; } }
   COS = [...by.values()].map(c => Object.assign(c, {yours: mineSet.has(c.name.toLowerCase()), old: c.latest < daysAgo(OLD_DAYS)}));
   // 4 Nov (Sumit): NEW = caught after the last visit before today (so a second look the same day still shows today's moves).
   // loaded_at is the night we first caught the move; on the Free plan a move only appears a week after its date.
@@ -1290,6 +1295,12 @@ const STATE_SUPPORT = {
   "Punjab": "Punjab's GCC policy needs 100 direct staff before it pays support. If it takes this support, expect hiring to at least that level."};
 // our loader files Gurugram and Noida under "Delhi NCR": their policy is the state the city is in (Delhi itself has only a draft)
 const NCR_STATE = {"gurugram": "Haryana", "gurgaon": "Haryana", "faridabad": "Haryana", "noida": "Uttar Pradesh", "greater noida": "Uttar Pradesh", "ghaziabad": "Uttar Pradesh"};
+// 31 Dec 2026: an IT or services firm hires for its clients' work, so its lines differ from a global centre's
+const SR_IT = {announced: ["A new or bigger office is planned.", "New seats mean new teams. Ask which skills it needs first, and whether it uses staffing partners.", "IT staffing firms, recruiters, and office set-up vendors"],
+  opened: ["The new office is open.", "Ask which teams are moving in, which skills are short, and whether it uses staffing partners.", "IT staffing firms, recruiters, and facility and security vendors"],
+  growing: ["Adding people or space.", "Ask which skills it needs first, and whether it uses staffing partners.", "IT staffing firms, recruiters, and facility vendors"]};
+const srOf = (c, st) => { const s = st || c.stage, x = (STAGE_READ[c.category] || {})[s];
+  return c.category !== "gcc" ? x : c.tier === "7" ? SR_IT[s] || x : c.tier === "6" && s === "announced" && x ? ["Has announced a centre of its own.", x[1], x[2]] : x; };
 const STAGE_READ = {
   gcc: {registered: ["Set up in India; no hiring seen yet.", "It is early: get known to the India team before hiring starts.", "RPO firms, IT recruiters, and office and facility vendors"],
         quiet: ["Hiring in India.", "Roles are open now; ask whether it uses outside hiring partners.", "RPO firms, and IT and finance recruiters"],
@@ -1316,7 +1327,7 @@ const KIND_LINE = {"Office / centre": "New office or centre", "Hiring": "Hiring"
 const NO_PLACE = new Set(["Won an order", "Leadership change", "Raised money", "Deal or ownership change", "Plans to list its shares", "Set up its India company", "The India centre was sold to a new owner", "Talks to sell the centre are reported"]);
 function moveLine(m, c) {
   let s = KIND_LINE[m.kind_label];
-  if (!s) { const sr = (STAGE_READ[c.category] || {})[c.stage]; return sr ? sr[0] : "In the news."; }   // plain "News": say the stage, not the story
+  if (!s) { const sr = srOf(c); return sr ? sr[0] : "In the news."; }   // plain "News": say the stage, not the story
   const at = m.category && m.category !== c.category ? m.city : c.city;   // a move from another tab keeps its own place
   if (at && !NO_PLACE.has(s)) s += ` in ${at}`;
   return s + ".";   // 16 Nov: sizes from headlines were tested and dropped (1 in 5 wrong: other companies' numbers, market totals)
@@ -1502,7 +1513,7 @@ function qbAllowed(c) {
 const freeLocked = c => member.plan === "free" && !c.yours && !!c.category && !qbOpens().has(c.name.toLowerCase());
 function peekHtml(c) {
   const tab = (c.moves || []).filter(m => m.category), ms = tab.length ? tab : (c.moves || []), m = ms[0];
-  const [w, lab] = qbBasis(m), mStage = m.row_stage || c.stage, stage = ((CATS[c.category] || {st: []}).st.find(s => s[0] === mStage) || [, ""])[1], sr = (STAGE_READ[c.category] || {})[mStage];
+  const [w, lab] = qbBasis(m), mStage = m.row_stage || c.stage, stage = ((CATS[c.category] || {st: []}).st.find(s => s[0] === mStage) || [, ""])[1], sr = srOf(c, mStage);
   const lim = (LIMITS[member.plan] ?? 3) + (member.extra_accounts || 0), full = mine.length >= lim;
   const left = Math.max(0, FREE_OPEN_MONTH - qbOpens().size), more = ms.length - 1;
   return `<div class="peek"><h5>Latest move</h5>
@@ -1880,7 +1891,7 @@ function coPage(c) {
   const allMs = c.moves || [], tabMs = allMs.filter(m => m.category);
   const ms = tabMs.length ? tabMs : allMs, otherMs = tabMs.length ? allMs.filter(m => !m.category) : [];
   const first = ms[ms.length - 1], last = ms[0];
-  const sr = (STAGE_READ[c.category] || {})[c.stage];
+  const sr = srOf(c);
   const stage = stageLabel(c);
   const li = a => (a || []).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("");
   const fullB = r && r.s ? r : null;            // a written full account brief (the paid lane, written on request)
@@ -1933,7 +1944,7 @@ function coPage(c) {
   const person = pp.length
     ? `<p><b>${pp.map(x => x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.n)}</a>` : esc(x.n)).join(", ")}</b></p><p class="small">Might be the relevant person. Check before calling.</p>`
     : `<p><b>Unknown so far</b></p><p class="small">We add a name once public sources show one.</p>`;
-  const sup = c.category === "gcc" && STATE_SUPPORT[c.state === "Delhi NCR" ? NCR_STATE[String(c.city || "").toLowerCase()] : c.state];
+  const sup = c.category === "gcc" && c.tier !== "6" && c.tier !== "7" && STATE_SUPPORT[c.state === "Delhi NCR" ? NCR_STATE[String(c.city || "").toLowerCase()] : c.state];
   // 14 Nov (Sumit): context sits in its own box on the right, beside the facts; shown only when there is a checked fact
   const ctx = sup ? `<p><b>State support.</b> ${esc(sup)}</p><p class="small">State government policy, checked Nov 2026. We cannot see which centres take it.</p>` : "";
   const sh = ok ? (m => qbStepHtml(m, c)) : stepHtml;
@@ -2022,8 +2033,8 @@ function worthPicks(base) {
 const rowHtml = (c, stageWords, inYours) => `
     <div class="item${c.yours ? " you" : ""}${view.peek === c.name ? " open" : ""}" data-name="${esc(c.name)}">
       <div class="trow">
-        <div class="co"><b>${esc(c.name)}</b>${(READS.get(c.name.toLowerCase()) || {}).s ? ' <span class="tg brf" title="Our full account brief is ready">BRIEF</span>' : ""}<small>${c.yours && !inYours ? "Your account · " : ""}${esc(c.city || "Site not stated")}</small></div>
-        <div class="lm">${c.isNew ? '<span class="tg new" title="Moved since your last visit">NEW</span>' : ""}${esc(c.moves[0].headline)}</div>
+        <div class="co"><b>${esc(c.name)}</b>${(READS.get(c.name.toLowerCase()) || {}).s ? ' <span class="tg brf" title="Our full account brief is ready">BRIEF</span>' : ""}<small>${c.yours && !inYours ? "Your account · " : ""}${esc(c.city || "Site not stated")}${c.category === "gcc" && KIND1[c.tier] ? ` · ${KIND1[c.tier]}` : ""}</small></div>
+        <div class="lm">${c.isNew ? '<span class="tg new" title="Moved since your last visit">NEW</span>' : ""}${esc((c.tm || c.moves[0]).headline)}</div>
         <div class="stc">${stageWords(c)}</div>
         <div class="when">${c.old ? "Last move " : ""}${fmt(c.latest)}</div>
         <div class="view">${view.peek === c.name ? "Close" : "View"}</div>
@@ -2152,10 +2163,10 @@ function render() {
   const cities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]);
   const total = cities.reduce((s, x) => s + x[1], 0);
   // 4 Nov (Sumit): the size-and-pace groups are our internal classification: kept on the Ask page, not shown to members
-  const hasTier = false;
+  const hasTier = member.category === "gcc";   // 31 Dec 2026: the groups now mean who the work is for
   $("h-tier").classList.toggle("hide", !hasTier);
   const tierCount = t => base.filter(c => (!t || c.tier === t) && (!view.stage || c.rowStage === view.stage) && (!view.city || (c.city || "Site not stated") === view.city)).length;
-  $("f-tier").innerHTML = hasTier ? [["", "All companies"], ...TIERS].map(([k, l]) =>
+  $("f-tier").innerHTML = hasTier ? [["", "All centres"], ...TIERS].map(([k, l]) =>
     `<button data-tier="${k}" aria-pressed="${view.tier === k}">${esc(l)}<span>${tierCount(k)}</span></button>`).join("") : "";
   $("f-city").innerHTML = [`<button data-city="" aria-pressed="${!view.city}">All cities<span>${total}</span></button>`]
     .concat(cities.slice(0, 12).map(([k, n]) => `<button data-city="${esc(k)}" aria-pressed="${view.city === k}">${esc(k)}<span>${n}</span></button>`)).join("");
@@ -2206,19 +2217,20 @@ function render() {
   const all = [...extra, ...list].filter(c => (!view.onlyMine || c.yours) && (!view.onlyNew || c.isNew) && !above.has(c)).sort((a, b) => (noFilter ? 0 : (b.yours - a.yours))
     || (a.yours && !noFilter ? ((b.isNew - a.isNew) || b.latest.localeCompare(a.latest)) : b.latest.localeCompare(a.latest)));   // 14 Nov: newest first; yours first only when filtered   // 4 Nov: yours newest first; the rest newest first (no internal groups)
   // groups 1-3 as rows; 'Also watching' folded into a list of names below (unless searched, chosen, or your account)
-  const fold = hasTier && !view.tier && !q;
+  const fold = false;
   const folded = fold ? all.filter(c => c.tier === "4" && !c.yours) : [];
   const sorted = fold ? all.filter(c => !folded.includes(c)) : all;
   $("count").textContent = `${all.length} ${above.size ? "more " : ""}compan${all.length === 1 ? "y" : "ies"} · newest first`;
   const shownN = noFilter && !view.expanded ? (sorted.length <= 7 ? 7 : 5) : view.shown;   // 14 Nov (Sumit): 5 rows, then "Show N more"
   // the row shows the newest move, so when that move belongs to another tab its own stage goes beside it
-  const label = (c) => { const m = c.moves[0], own = m.category && m.category !== c.category, k = own ? m.category : c.category;
+  const label = (c) => { const m = c.tm || c.moves[0], own = m.category && m.category !== c.category, k = own ? m.category : c.category;
     return ((CATS[k] || {st: []}).st.find(s => s[0] === (own ? m.row_stage || m.stage : c.rowStage)) || [, k ? "" : "Your account"])[1]; };
   // 12 Nov DRAFT: the stage in words, with 'watching' under it (the coloured letters and their legend are gone)
   const stageWords = (c) => `<span class="stw"${c.category && meanOf(label(c)) ? ` title="${esc(meanOf(label(c)))}"` : ""}>${esc(c.category ? label(c) : "")}${!(READS.get(c.name.toLowerCase()) || {}).s && watching(c) ? '<small title="Fewer than two moves in the last 30 days">watching</small>' : ""}</span>`;
   { // 12 Nov DRAFT: the 'Showing' line: the filters in force, each with an x, and two switches
     const chips = [];
     const stL = (C.st.find(s => s[0] === view.stage) || [])[1];
+    if (view.tier && hasTier) chips.push([(TIERS.find(t => t[0] === view.tier) || [, ""])[1], "tier"]);
     if (view.stage && stL) chips.push([stL, "stage"]);
     if (view.pick && PICKL[view.pick]) chips.push([PICKL[view.pick], "pick"]);
     if (view.city) chips.push([view.city, "city"]);
@@ -2229,7 +2241,7 @@ function render() {
       + `<button type="button" class="fclear" data-unset="all">Clear</button>` : "") + (togs ? `<span class="sp"></span>` + togs : "");
     $("showing").classList.toggle("hide", noFilter || (!chips.length && !togs));
   }
-  const heads = hasTier && !view.tier;
+  const heads = false;
   const tierSize = t => sorted.filter(c => c.tier === t && !c.yours).length;
   $("rows").innerHTML = sorted.slice(0, shownN).map((c, i, arr) => `
     ${heads && !c.yours && (i === 0 || arr[i - 1].yours || arr[i - 1].tier !== c.tier) && c.tier
@@ -2291,7 +2303,7 @@ function render() {
     if (picks.length) {
       const full = mine.length >= lim2, left = lim2 - mine.length, tease = member.plan === "free";   // Free: a teaser, the row does not open the page
       $("wal").innerHTML = picks.map(c => `<div class="it"><div>${c.isNew ? '<span class="tg new">NEW</span>' : ""}${tease ? `<b class="wnt">${esc(c.name)}</b>` : `<button type="button" class="wn" data-find="${esc(c.name)}">${esc(c.name)}</button>`} <small>· ${esc(c.city || "Site not stated")} · <span style="white-space:nowrap">${fmt(c.latest)}</span></small>
-          <p>${esc(c.moves[0].headline)}</p></div>
+          <p>${esc((c.tm || c.moves[0]).headline)}</p></div>
           <div class="wb"><button class="watch" type="button" data-follow="${esc(c.name)}" data-label="+ Watch"${full ? " disabled" : ""}>+ Watch</button><span class="wmsg"></span></div></div>`).join("")
         + `<div class="ft">${full
           ? `Your list is full (${lim2} of ${lim2}). Remove one under My accounts to watch another${member.plan === "free" ? (PAY_OPEN ? ', or <button type="button" class="linkbtn" data-upgopen>upgrade</button> to watch 10 or more' : ", or move to a paid plan to watch 10 or more") : ", or write to research@provenexa.com for a pack of 5 more"}.`
