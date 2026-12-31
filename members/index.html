@@ -246,7 +246,19 @@ button.tile{font:inherit;font-weight:400;text-align:left;cursor:pointer;color:in
 .cmeta .stw{font-size:11.5px}
 .chead .follow{margin:0}
 .ccols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:40px;margin-top:24px;align-items:start}
-.cpage h5{font:800 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+/* 31 Dec 2026 (Sumit): the green headings are as big as the text under them, in capitals */
+.cpage h5{font:800 17px/1.35 var(--sans);letter-spacing:.03em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+.cpage .cbox h5{font-size:15px}
+/* 31 Dec 2026 (Sumit: "right side will get very crowded"): place and registered name open under the company name */
+.chead>div{min-width:0;max-width:100%}
+.chead:has(.plc){align-items:flex-start}
+.plc{margin-top:8px;font-size:14px;color:var(--body)}
+.plc summary{cursor:pointer;font-weight:700;color:var(--acc);width:max-content;max-width:100%}
+.plc h6{font:700 13px var(--sans);color:var(--muted);margin:0 0 6px}
+.plc-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px 40px;padding-top:12px}
+.plc p{margin:0 0 9px;line-height:1.45;overflow-wrap:break-word}.plc b{color:var(--ink)}
+.plc small{display:block;font-size:13px;color:var(--muted)}.plc .num{font:12.5px var(--mono);color:var(--muted)}
+@media (max-width:760px){.plc-g{grid-template-columns:1fr}}
 .csec{margin-bottom:28px}
 .cmain p{font-size:17px;line-height:1.6;margin:0 0 10px;max-width:38em}
 .cmain p.hl{font-size:clamp(21px,2.2vw,26px);line-height:1.25;font-weight:800;color:var(--ink);letter-spacing:-.015em;max-width:26em}
@@ -266,8 +278,8 @@ button.tile{font:inherit;font-weight:400;text-align:left;cursor:pointer;color:in
 /* 28 Dec 2026: hiring picture block on GCC company pages */
 .hp-fill{background:var(--card);border:1px solid var(--line);padding:12px 14px;margin:0 0 14px;font-size:15.5px;line-height:1.45;color:var(--ink)}
 .hp-fill b{font-weight:700;color:var(--ink)}
-.hp-lab{display:block;font:800 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
-.hp-subh{font:800 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:16px 0 8px}
+.hp-lab{display:block;font:800 15.5px/1.35 var(--sans);letter-spacing:.03em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.hp-subh{font:800 15.5px/1.35 var(--sans);letter-spacing:.03em;text-transform:uppercase;color:var(--acc);margin:16px 0 8px}
 .hp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;min-width:0}
 .hp-tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
 .hp-tbl th,.hp-tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hair);font-size:14px;line-height:1.45;vertical-align:top;color:var(--body);overflow-wrap:break-word}
@@ -498,7 +510,7 @@ body:has(#s-email:not(.hide)) footer,body:has(#s-code:not(.hide)) footer{text-al
   /* 28 Dec 2026: hiring picture stays inside 375 px phone width */
   .hp-o1{min-width:0}.hp-tbl th,.hp-tbl td{padding:7px 8px;font-size:13px}
   .csec,.cbox{margin-bottom:20px}
-  .cmain p{font-size:16px}
+  .cmain p{font-size:16px}.cpage h5{font-size:16px}
   .cmeta{display:block}.cmeta .sep{display:none}.cmeta span{display:block;margin-top:3px}
   .cmeta .stw{text-align:left;max-width:none;font-size:11px}.cmeta .yours{display:inline-block}
   .step{grid-template-columns:1fr;gap:2px}
@@ -899,6 +911,7 @@ let PREV, SINCE = null;   // 4 Nov (Sumit): last visit before this one, and the 
 let READS = new Map();   // 29 Oct: the account read per company (paid plans; Free gets none from the database)
 // 28 Dec 2026: newest hiring_picture row per GCC company (lower-case company name -> row)
 let HIRING = new Map();
+let PLACES = new Map();   // 31 Dec 2026: checked places and registered names (SQL 047)
 let view = {tier: "", stage: "", city: "", q: "", shown: 30, open: null, allIndiaState: "", pick: "", onlyMine: false, onlyNew: false};
 function clearFilters() { Object.assign(view, {tier: "", stage: "", city: "", q: "", pick: "", onlyMine: false, onlyNew: false, shown: 30}); $("q").value = ""; }
 // 1 Nov 2026 (Sumit): four groups by size and pace (set nightly by the loader); group 4 folded but every name shown
@@ -1104,6 +1117,7 @@ async function loadAll() {
   // 28 Dec 2026: load recent hiring_picture rows alongside account_reads (silent fallback if table is missing or empty)
   const hiringSince = new Date(Date.parse(todayIST() + "T00:00:00Z") - 10 * 864e5).toISOString().slice(0, 10);
   const pHiring = sb.from("hiring_picture").select("company, read_day, total, facts").gte("read_day", hiringSince).order("read_day", {ascending: false}).then(x => x, () => ({data: null, error: true}));
+  const pPlaces = sb.from("company_places").select("company, facts").then(x => x, () => ({data: null, error: true}));   // 31 Dec 2026: quiet if the table is not there
   const pNames = loadNames();
   // 4 Nov: read the previous visit BEFORE noting this one, so 'new since your last visit' is right
   let {data: m, error: me} = await sb.from("members").select("plan, plan_until, extra_accounts, category, state, last_seen").maybeSingle();
@@ -1148,6 +1162,9 @@ async function loadAll() {
   HIRING = new Map();
   { const {data: hr, error: he} = (await pHiring) || {};
     if (!he && Array.isArray(hr)) for (const r of hr) { const k = r && r.company ? String(r.company).toLowerCase() : ""; if (k && !HIRING.has(k)) HIRING.set(k, r); } }
+  PLACES = new Map();
+  { const {data: pl, error: ple} = (await pPlaces) || {};
+    if (!ple && Array.isArray(pl)) for (const r of pl) if (r && r.company && r.facts) PLACES.set(String(r.company).toLowerCase(), r.facts); }
   const mineSet = new Set(mine.map(a => a.company.toLowerCase()));
   // 31 Dec 2026: a company on both tabs shows, on each tab, its newest move OF THAT TAB (Tata Power's power project stood under Centres)
   for (const c of by.values()) { const f = c.moves[0]; c.tm = f;
@@ -1957,9 +1974,11 @@ function coPage(c) {
     + (ms.length > 5 ? `<details class="earlier"><summary>${Math.min(ms.length, 15) - 5} earlier move${Math.min(ms.length, 15) - 5 === 1 ? "" : "s"}</summary>${ms.slice(5, 15).map(sh).join("")}</details>` : "")
     + (ms.length > 15 ? `<p class="small">${ms.length - 15} older moves not shown.</p>` : "")
     + (otherMs.length ? `<details class="earlier"><summary>Other news that names it (${otherMs.length})</summary><p class="small">Not counted as its moves: results, another company's move, or news abroad.</p>${otherMs.slice(0, 10).map(stepHtml).join("")}</details>` : "");
-  const meta = [`${c.yours ? '<span class="yours">YOUR ACCOUNT</span> ' : ""}${esc(c.city || "Site not stated")}`, stage ? `<span class="stw"${meanOf(stage) ? ` title="${esc(meanOf(stage))}"` : ""}>${esc(stage)}</span>` : ""].filter(Boolean);
+  const pl = c.category === "gcc" ? PLACES.get(c.name.toLowerCase()) : null;
+  const where = placeLine(pl) || c.city || "Site not stated";
+  const meta = [`${c.yours ? '<span class="yours">YOUR ACCOUNT</span> ' : ""}${esc(where)}`, stage ? `<span class="stw"${meanOf(stage) ? ` title="${esc(meanOf(stage))}"` : ""}>${esc(stage)}</span>` : ""].filter(Boolean);
   return `<button class="back" type="button" data-back>← Back to the list</button>
-    <div class="chead"><div><h1>${esc(c.name)}</h1><div class="cmeta">${meta.map(x => `<span>${x}</span>`).join('<span class="sep">|</span>')}</div></div>${followHtml(c)}</div>
+    <div class="chead"><div><h1>${esc(c.name)}</h1><div class="cmeta">${meta.map(x => `<span>${x}</span>`).join('<span class="sep">|</span>')}</div>${placeHtml(pl)}</div>${followHtml(c)}</div>
     <div class="ccols">
       <div class="cmain">
         <div class="csec o1"><h5>Quick view</h5>${quick}</div>
@@ -1979,6 +1998,19 @@ function coPage(c) {
       </div>
     </div>
     <div class="cfoot"><span><a href="mailto:research@provenexa.com?subject=${encodeURIComponent("Mistake: " + c.name)}">Report a mistake</a> &nbsp;·&nbsp; Need the original source for a move? <a href="mailto:research@provenexa.com?subject=${encodeURIComponent("Source request: " + c.name)}">Ask us</a> &nbsp;·&nbsp; <a href="https://wa.me/918169603074?text=${encodeURIComponent("Hi Provenexa, about " + c.name + ": ")}" target="_blank" rel="noopener">WhatsApp us</a></span><span>© Provenexa Research</span></div>`;
+}
+// 31 Dec 2026: "Pune (Kharadi), Chennai (Pallavaram)"; more than three places end in "and N more"
+function placeLine(pl) {
+  const p = (pl && Array.isArray(pl.places)) ? pl.places.filter(x => x && x.c) : [];
+  return p.slice(0, 3).map(x => x.c + (x.a ? ` (${x.a})` : "")).join(", ") + (p.length > 3 ? ` and ${p.length - 3} more` : "");
+}
+function placeHtml(pl) {
+  if (!pl || !(pl.places || []).length || !(pl.names || []).length) return "";
+  const p = pl.places, n = pl.names, bits = x => [x.b, x.a === "planned" ? "" : x.a].filter(Boolean).join(", ");
+  return `<details class="plc"><summary>${p.length > 1 ? "Addresses" : "Address"} and registered name${n.length > 1 ? "s" : ""}</summary>
+    <div class="plc-g"><div><h6>Where (places checked so far)</h6>${p.map(x => `<p><b>${esc(x.c)}${bits(x) ? ":" : ""}</b> ${esc(bits(x))}${x.n ? `<small>${esc(x.n)}</small>` : ""}</p>`).join("")}</div>
+    <div><h6>Registered in India as</h6>${n.map(x => `<p>${esc(x.n)}<br><span class="num">${esc(x.id)}</span></p>`).join("")}</div></div>
+    <small>${esc(pl.src || "Public records")}, checked ${fmt(pl.day, true)}.</small></details>`;
 }
 const coMissing = name => `<button class="back" type="button" data-back>← Back to the list</button>
   <div class="chead"><div><h1>${esc(name)}</h1></div></div>
