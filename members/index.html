@@ -1309,6 +1309,7 @@ const STAGE_READ = {
         growing: ["Adding people or space.", "Expansion means more hiring rounds and more seats to service.", "RPO firms, recruiters, and facility vendors"],
         handover: ["The centre has been sold to a new owner.", "People and hiring usually move with the centre, so the person to call may change. Ask who runs hiring now before you pitch.", "Staffing and RPO firms that already supply the new owner, and those that supplied the centre before"],
         saletalks: ["A sale of all or part of the centre is reported. Nothing is signed.", "If a sale goes ahead, the person to call may change. Stay close to the people you know there, and ask what is changing.", "Staffing and RPO firms that supply the centre today, and those that supply the reported buyer"],
+        parentsold: ["The parent business has been sold to a new owner. What happens to the India centre is not stated.", "Ask who owns the India centre now and who runs its hiring, before you pitch.", "Staffing and RPO firms that supply the centre today, and those that supply the new owner"],
         park: ["A park or campus being built for global centres.", "Centres that take space here will need staff, facilities and vendors. The developer often picks facility and security partners before the first tenant moves in.", "Facility and security firms, and RPO firms tracking which centres move in"]},
   plant: {clearance: ["Has applied for approval for a plant or an expansion.", "Hiring is likely 9-24 months away*: the time to get on the vendor list is before it closes.", "Staffing firms, apprenticeship partners, and local manpower vendors"],
           planned: ["A plant or expansion is planned.", "Construction comes first; shop-floor vendors are picked closer to the start.", "Staffing firms and local manpower vendors"],
@@ -1345,6 +1346,7 @@ const WATCH_NEXT = {
         growing: "the next hiring round, new space, a new city",
         handover: "the date people move, and who runs hiring after that",
         saletalks: "a signed deal, or word that the talks have ended",
+        parentsold: "word from the new owner about the India centre",
         park: "the first centres that sign up, the opening date, the floors handed over"},
   plant: {clearance: "the approval itself, land allotment, the start of construction",
           planned: "land, a construction contract, a start date",
@@ -1381,6 +1383,7 @@ const QB_VIEW = {
         growing: "In our view, growth means another hiring round. It is a reason to call the India team.",
         handover: "In our view, the person to call may change here. Find out who runs hiring now, the old owner or the new one.",
         saletalks: "In our view, this is an account to keep, not to drop. Ask what is changing before you send a big proposal.",
+        parentsold: "In our view, check first who owns the India centre today. The person to call may have changed with the sale.",
         park: "In our view, this is a lead to watch, not a centre to pitch yet. The first tenants named here will be the real accounts."},
   plant: {clearance: "In our view, this is early. The time to get known is before the vendor list is drawn up.",
           planned: "In our view, the plan is set but the site is not running. Vendors are picked closer to the start.",
@@ -1396,6 +1399,7 @@ const QB_ASK = {
         growing: "Where does the next hiring round happen, and who manages hiring partners?",
         handover: "Who runs hiring for the centre{at} now, and will the earlier hiring partners stay?",
         saletalks: "Is anything changing in your hiring plans{at} over the next few months?",
+        parentsold: "Has the change of owner touched your hiring plans{at}?",
         park: "Which centres have taken space here{at}, and who runs facilities for the park?"},
   plant: {clearance: "When does work start{at}, and who will set up the vendor list for the site?",
           planned: "When does the site{at} start, and who will set up its vendor list?",
@@ -1586,7 +1590,7 @@ async function followAcc(btn) {
   loadAll();
 }
 // ---------------------------------------------------------------- the company page (12 Nov 2026, from Sumit's drawing)
-const stageLabel = c => ((CATS[c.category] || {st: []}).st.find(s => s[0] === (c.stage === "saletalks" ? "handover" : c.stage)) || [, ""])[1];
+const stageLabel = c => ((CATS[c.category] || {st: []}).st.find(s => s[0] === (["saletalks", "parentsold"].includes(c.stage) ? "handover" : c.stage)) || [, ""])[1];
 // 17 Nov 2026 (quick brief): the move's stage from its own words, and whose word it is (general label only)
 const qbStepHtml = (m, c) => { const [w, lab] = qbBasis(m); return `<div class="step"><span class="d">${fmt(m.day, true)}</span><span>${m.isNew ? '<span class="tg new">NEW</span>' : ""}<span class="k">${esc(qbTag(m, c))}</span>${esc(m.headline)}<span class="qb-basis">${esc(w)}${w.startsWith("The company") || w === "Reported" ? " · " + esc(lab) : ""}</span></span></div>`; };
 const stepHtml = m => `<div class="step"><span class="d">${fmt(m.day, true)}</span><span>${m.isNew ? '<span class="tg new">NEW</span>' : ""}<span class="k">${esc(m.kind_label || "")}</span>${esc(m.headline)}${String(m.url || "").startsWith("src:") ? ` <span class="sw">· ${esc(m.url.slice(4))}</span>` : ""}</span></div>`;
@@ -1645,6 +1649,7 @@ const CB_SAY = {
         growing: "I saw that your India centre is growing.",
         handover: "I saw the news about your India centre and its new owner.",
         saletalks: "I wanted to check in with you about your India centre.",
+        parentsold: "I saw that your parent business has a new owner, and wanted to ask about your India centre.",
         park: "I saw that a new park for global centres is coming up."},
   plant: {clearance: "I saw that you have applied for approval for a plant or an expansion.",
           planned: "I saw that you are planning a new plant or an expansion.",
