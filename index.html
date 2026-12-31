@@ -197,14 +197,16 @@ footer a{color:var(--acc)}
 /* 11 Dec 2026 (Sumit: "If 15 minutes is good, then we should lead with it on our website also"): the chai leads the hero */
 h1.chaih .g{font-size:clamp(44px,5.4vw,72px)}
 .chai{border:1px solid var(--line);background:var(--card)}
-.chai .ic{display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:30px 24px 26px;border-bottom:1px solid var(--line)}
-.chai .ic img{display:block;width:186px;height:auto}
+.chai .ic{display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:20px 24px 16px;border-bottom:1px solid var(--line)}
+.chai .ic img{display:block;width:140px;height:auto}
 /* 11 Dec (Sumit: "Dim it"): on a dark page the cream shape behind the glass is softened; the glass and chai stay warm */
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chai .ic img{filter:brightness(.8) saturate(1.1)}}
 :root[data-theme=dark] .chai .ic img{filter:brightness(.8) saturate(1.1)}
 .chai .ic small{font:800 12px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-bottom:6px}
 .chai ol{list-style:none;margin:0;padding:2px 18px}
-.chai li{display:grid;grid-template-columns:136px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+.chai .five{margin:0;padding:16px 18px 6px;color:var(--ink);font-weight:800;font-size:17px;line-height:1.35}
+.chai .five.end{border-top:1px solid var(--line);padding:14px 18px;font-size:15.5px;font-weight:600}
+.chai li{display:grid;grid-template-columns:170px 1fr;gap:14px;padding:11px 0;border-bottom:1px solid var(--hair);align-items:baseline}
 .chai li:last-child{border-bottom:0}
 .chai li b{color:var(--acc);font-weight:800;font-size:15px}
 .chai li span{color:var(--ink);font-size:15.5px;line-height:1.4}
@@ -307,10 +309,10 @@ section.compact{padding:32px 0}
     <div class="copy">
       <span class="kicker">Next Moves</span>
       <h1 class="pitch chaih"><span class="g">One cutting chai.</span>One reason to call.</h1>
-      <p class="lead">About 15 minutes a day (our estimate): see what moved, know why it matters now, make the first call.</p>
+      <p class="lead">In about 15 minutes a day*, get answers to the five hardest questions before any sales call.</p>
       <p class="for">For staffing, facility and B2B sales teams in India.</p>
       <div class="btns"><a class="cta acc" href="members/">Sign up free</a><a class="cta ghost" href="#inside">See inside</a></div>
-      <p class="fine">Free plan. No card, no password. Your email and a code.</p>
+      <p class="fine">Free plan. No card, no password. Your email and a code.<br>* Our estimate.</p>
       <div class="stats">
         <div><b>11,000+</b><span>companies watched across India, and growing</span></div>
         <div><b>9 in 10</b><span>companies listed on the NSE are on our list</span></div>
@@ -318,13 +320,17 @@ section.compact{padding:32px 0}
       </div>
       <p class="asof" id="pm-asof">Updated 30 Dec 2026.</p>
     </div>
-    <div class="chai" aria-label="What the 15 minutes look like">
+    <div class="chai" aria-label="The five decisions before a sales call">
       <div class="ic"><img src="/assets/chai_hero.webp" srcset="/assets/chai_hero.webp 1x, /assets/chai_hero_2x.webp 2x" width="186" height="193" alt="A glass of cutting chai"><small>About<br>15 min</small></div>
+      <p class="five">Before every sales call, you make five decisions.</p>
       <ol>
-        <li><b>In about 5 min</b><span>See what moved: new plants, offices and centres, newest first.</span></li>
-        <li><b>In about 10 min</b><span>Pick the one that matters, and why now.</span></li>
-        <li><b>In about 15 min</b><span>Dial with something to say.</span></li>
+        <li><b>Which company?</b><span>One that has just moved.</span></li>
+        <li><b>Why now?</b><span>What changed, and when.</span></li>
+        <li><b>Whom do I contact?</b><span>The role that can act.</span></li>
+        <li><b>What do I ask?</b><span>One easy question.</span></li>
+        <li><b>What do I say?</b><span>One line, built on what changed.</span></li>
       </ol>
+      <p class="five end">Next Moves is built to answer these five.</p>
     </div>
   </div>
 </div></div>
