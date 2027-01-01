@@ -228,6 +228,7 @@ h1.chaih .g{font-size:clamp(44px,5.4vw,72px)}
 .rec li.next span{color:var(--muted)}
 .rec .rf{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .asof{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+h2.two{max-width:none}h2.two span{display:block;margin-top:6px;font-size:.62em;line-height:1.2;letter-spacing:-.02em;color:var(--acc)}
 .recent{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);margin-top:28px;font-size:15px}
 .recent th{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
 .recent td{padding:13px 16px;border-bottom:1px solid var(--hair);vertical-align:top;color:var(--body)}
@@ -346,7 +347,7 @@ section.compact{padding:32px 0}
   <section class="apps" id="recent" data-expires="2027-01-16">
     <div class="wrap">
       <span class="eyebrow">Recent moves</span>
-      <h2>What moved across India, 14 to 24 December</h2>
+      <h2>What moved across India</h2>
       <p class="sub">From our record. On the free plan, moves come a week late, except on your own 3 accounts. Paid members see every move the same day, with a quick brief on the accounts they follow.</p>
       <table class="recent">
         <thead><tr><th>Date</th><th>Company</th><th>Place</th><th>What moved</th><th>Stage</th></tr></thead>
@@ -358,7 +359,7 @@ section.compact{padding:32px 0}
           <tr><td class="d">14 Dec</td><td class="c">SMS group</td><td class="p">Chennai, Tamil Nadu</td><td class="w">Opened a GCC (global capability centre) for its teams worldwide (reported)</td><td class="s">Opened</td></tr>
         </tbody>
       </table>
-      <p class="fine">Dates are when it opened or was announced. Based on official sources.</p>
+      <!-- refreshing the rows? the dates go here, never in the heading --><p class="fine">Moves from 14 to 24 December 2026. Dates are when it opened or was announced. Based on official sources.</p>
     </div>
   </section>
   <script>(function(){const r=document.getElementById("recent");if(r&&new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"})>r.dataset.expires)r.hidden=true;})();</script>
@@ -366,7 +367,7 @@ section.compact{padding:32px 0}
   <section class="story" id="inside">
     <div class="wrap">
       <span class="eyebrow">See inside</span>
-      <h2>What members see every morning</h2>
+      <h2>What you see every day</h2>
       <p class="sub">Not a database to dig through. A short list of companies that are moving, in your trade and your states, with what to do about each.</p>
       <div class="inside">
         <div class="shot"><div class="bar">The members page today · sample companies</div><img src="assets/members-sample.png" alt="The members page: your accounts first, then companies worth a look, then a list of companies that moved, each with its latest move, stage and date" loading="lazy" width="1200" height="1080"></div>
@@ -402,7 +403,7 @@ section.compact{padding:32px 0}
   <section class="story" id="before">
     <div class="wrap">
       <span class="eyebrow">Where we fit</span>
-      <h2>We come before your contact tool, not after it</h2>
+      <h2 class="two">We come before, not after <span>your contact tool</span></h2>
       <p class="sub">Contact tools give you names, emails and phone numbers for almost anyone. They can't tell you which company is about to need you, or why this week. That is the part we do.</p>
       <div class="flow">
         <div class="fstep"><span class="k">1 · Provenexa</span><b>Which account is moving</b><span>A new plant, office, order or hire, with dated steps and the kind of source.</span></div>
