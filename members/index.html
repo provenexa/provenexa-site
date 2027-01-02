@@ -640,6 +640,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
       </form>
       <div class="chips" id="chips"></div>
       <div class="plannote" id="plannote"></div>
+      <div class="hide" id="exp" style="margin-top:10px;font-size:13px">Export: <button type="button" class="linkbtn" id="b-export">Excel</button> · <button type="button" class="linkbtn" id="b-export-crm">CRM file (CSV)</button><p class="msg" id="m-export"></p></div>
       <div class="alerts hide" id="alerts">   <!-- 20 Nov 2026: email alerts (SQL 026); WhatsApp is a demand check only -->
         <label><input type="checkbox" id="al-email"> Email me when my accounts move, and the Monday mail</label>
         <label><input type="checkbox" id="al-wa"> I'd like these on WhatsApp too</label>
@@ -711,7 +712,7 @@ footer.big .themebtn{color:var(--fink);border:1px solid var(--fline);background:
           <div class="chp" data-price="plus"><em>Rs</em><strong>1,999</strong><span>a month + GST</span></div>
           <div class="cha">Rs 2,358.82 a month in all</div>
           <div class="chn"><b>25</b> accounts, with same-day alerts</div>
-          <ul><li>Everything in Individual, for all of India in your category</li><li>The person likely to own the decision: name, role, public LinkedIn</li><li>Export to Excel or your CRM: coming soon in January</li></ul>
+          <ul><li>Everything in Individual, for all of India in your category</li><li>The person likely to own the decision: name, role, public LinkedIn</li><li>Export your accounts to Excel or your CRM</li></ul>
           <button class="btn" type="button" data-upg="plus">Choose Plus</button>
         </div>
         <div class="chc">
@@ -2384,6 +2385,7 @@ function render() {
   if (PAY_OPEN) planBox(lim);
   $("b-mine").textContent = mine.length ? (PAY_OPEN ? `My accounts (${mine.length})` : `My accounts (${mine.length} of ${lim})`) : "My accounts: add the companies you sell to";
   $("b-add").disabled = mine.length >= lim;
+  $("exp").classList.toggle("hide", !mine.length || !EXPORT_PLANS.includes(member.plan));
 }
 
 // clicks: filters, bars, rows, chips
@@ -2429,6 +2431,107 @@ $("b-fx").onclick = () => { const o = $("fx").classList.toggle("open"); $("b-fx"
 $("rows").addEventListener("click", e => { const d = e.target.closest("[data-dym]"); if (!d) return; e.stopPropagation(); $("q").value = view.q = d.dataset.dym; view.shown = 30; render(); });
 $("q").addEventListener("input", e => { view.q = e.target.value.trim(); view.shown = 30; render(); });
 $("more").onclick = () => { if (!view.expanded) { view.expanded = true; view.shown = 30; } else view.shown += 30; render(); };
+
+// ---------------------------------------------------------------- export (2 Jan 2027; Plus and Team; only the companies a member follows)
+const EXPORT_PLANS = ["plus", "team", ...BOTH_PLANS];
+function csvText(rows) {
+  const esc = (v) => {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+    let s = String(v).replace(/[\r\n\u2028\u2029]+/g, ' ');
+    // Prefix leading formula triggers so Excel renders them as plain text
+    if (/^[\s\u0000-\u001F\u007F-\u009F]*[=+\-@]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  return '\uFEFF' + rows.map((row) => row.map(esc).join(',')).join('\r\n');
+}
+
+function exportRows(cos, mine, h) {
+  const header = [
+    'Company', 'Type', 'City', 'State', 'Stage', 'Latest move',
+    'Move date', 'Open roles seen', 'Likely person (check before calling)',
+    'LinkedIn profile', 'Next Moves page'
+  ];
+  const byName = new Map();
+  for (const c of cos || []) {
+    const key = String(c?.name ?? '').trim().toLowerCase();
+    if (key && !byName.has(key)) byName.set(key, c);
+  }
+  const items = (mine || []).map((m) => {
+    const rawName = String(m?.company ?? '').trim();
+    const c = byName.get(rawName.toLowerCase()) || null;
+    const name = c?.name || rawName;
+    const mv = c ? h.move(c) : null;
+    const day = mv?.day ? String(mv.day).trim() : '';
+    const moveText = mv ? (mv.headline ?? '') : 'No move seen yet';
+    const p = c ? (h.people(c) || [])[0] : null;
+    const rawPerson = String(p?.n ?? '');
+    const person = rawPerson.trim();
+    const url = String(p?.u ?? '').trim();
+    const linkedin = url.startsWith('https://') ? url : '';
+    const row = [
+      name,
+      c ? (h.type(c) ?? '') : '',
+      c?.city ?? '',
+      c?.state ?? '',
+      c ? (h.stage(c) ?? '') : '',
+      moveText,
+      day,
+      c ? (h.roles(c) ?? null) : null,
+      person,
+      linkedin,
+      h.link(name) ?? ''
+    ];
+    return { day, name, row };
+  });
+  items.sort((a, b) => {
+    if (a.day !== b.day) {
+      if (!a.day) return 1;
+      if (!b.day) return -1;
+      return a.day > b.day ? -1 : 1;
+    }
+    return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+  });
+  return [header, ...items.map((x) => x.row)];
+}
+
+// A small real Excel file (columns wide enough, dates as dates, header fixed), made in the browser: zip without compression.
+function xlsxBytes(rows, widths) {
+  const te = new TextEncoder(), x = v => String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const cell = (v, i, j) => { const ref = String.fromCharCode(65 + j) + (i + 1);
+    if (v === null || v === undefined || v === "") return "";
+    if (typeof v === "number") return `<c r="${ref}"><v>${v}</v></c>`;
+    if (i && /^\d{4}-\d\d-\d\d$/.test(v)) return `<c r="${ref}" s="2"><v>${Math.round(Date.parse(v + "T00:00:00Z") / 864e5) + 25569}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"${i ? "" : ' s="1"'}><is><t xml:space="preserve">${x(v)}</t></is></c>`; };
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', O = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/';
+  const files = {
+    "[Content_Types].xml": `${H}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    "_rels/.rels": `${H}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    "xl/workbook.xml": `${H}<workbook xmlns="${M}" xmlns:r="${O}"><sheets><sheet name="My accounts" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    "xl/_rels/workbook.xml.rels": `${H}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`,
+    "xl/styles.xml": `${H}<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="d\\ mmm\\ yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>`,
+    "xl/worksheets/sheet1.xml": `${H}<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r, i) => `<row r="${i + 1}">${r.map((v, j) => cell(v, i, j)).join("")}</row>`).join("")}</sheetData></worksheet>`};
+  const crc = b => { let c = -1; for (const n of b) { c ^= n; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xEDB88320 : 0); } return ~c >>> 0; };
+  const le = (...p) => p.flatMap(([v, n]) => Array.from({length: n}, (_, i) => v >>> 8 * i & 255)), out = [], dir = []; let at = 0, dl = 0, n = 0;
+  const put = (to, a) => { to.push(Uint8Array.from(a)); return a.length; };
+  for (const [name, text] of Object.entries(files)) { const nb = te.encode(name), b = te.encode(text), meta = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [crc(b), 4], [b.length, 4], [b.length, 4], [nb.length, 2], [0, 2]], start = at;
+    at += put(out, [...le([0x04034b50, 4], ...meta), ...nb]); out.push(b); at += b.length;
+    dl += put(dir, [...le([0x02014b50, 4], [20, 2], ...meta, [0, 2], [0, 2], [0, 2], [0, 4], [start, 4]), ...nb]); n++; }
+  return [...out, ...dir, Uint8Array.from(le([0x06054b50, 4], [0, 2], [0, 2], [n, 2], [n, 2], [dl, 4], [at, 4], [0, 2]))];
+}
+function exportMine(kind) {
+  const type = c => c.category === "plant" ? "Plant or site" : c.category === "gcc" ? ({5: "Global centre", 6: "Indian company's own centre", 7: "IT and services firm"})[c.tier] || "Centre or office" : "";
+  const rows = exportRows(COS, mine, {type, stage: stageLabel,
+    move: c => c.moves.find(m => m.category) || c.moves[0] || null,
+    roles: c => { const h = c.category === "gcc" && HIRING.get(c.name.toLowerCase()); return h && h.total > 0 ? h.total : null; },
+    people: c => (READS.get(c.name.toLowerCase()) || {}).pp || [],
+    link: n => location.origin + "/members/?ref=export#c=" + encodeURIComponent(n)});
+  const a = document.createElement("a"), u = URL.createObjectURL(kind === "crm" ? new Blob([csvText(rows)], {type: "text/csv;charset=utf-8"}) : new Blob(xlsxBytes(rows, [28, 24, 18, 18, 22, 60, 13, 16, 34, 44, 60]), {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  a.href = u; a.download = `Next Moves - my accounts - ${todayIST()}.${kind === "crm" ? "csv" : "xlsx"}`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  track("export", null, {n: rows.length - 1, kind});   // counts only
+  say("m-export", `Saved: ${rows.length - 1} compan${rows.length === 2 ? "y" : "ies"}${kind === "crm" ? ". Import the file into your CRM." : "."}`);
+}
+$("b-export").onclick = () => exportMine("excel"); $("b-export-crm").onclick = () => exportMine("crm");
 
 // ---------------------------------------------------------------- my accounts
 let askedSpelling = "";
